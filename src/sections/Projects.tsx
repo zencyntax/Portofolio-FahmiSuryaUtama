@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import type { IconType } from 'react-icons';
 import {
   PiArrowRightBold,
@@ -74,10 +75,9 @@ export function Projects() {
       className="border-t border-[var(--border-card)] bg-[var(--bg-main)]"
     >
       {count === 0 ? (
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 pt-24 pb-20 sm:px-6 lg:px-8">
           <HeadingReveal
             id="projects-heading"
-            label={dict.projects.sectionLabel}
             line1={dict.projects.headingLine1}
             line2={dict.projects.headingLine2}
           />
@@ -95,97 +95,102 @@ export function Projects() {
             >
               <div className="sticky top-0 flex h-svh items-center overflow-hidden pt-16">
                 <div className="mx-auto grid w-full max-w-7xl grid-cols-12 items-center gap-10 px-8">
-                  <div className="relative col-span-7 h-[min(68vh,530px)]">
-                    {projects.map((project, idx) => {
-                      const d = idx - scrollAct;
-                      const ad = Math.abs(d);
-                      const Icon = CATEGORY_ICONS[project.category];
-                      const translateY = d * 102;
-                      const rotate = d * 2;
-                      const scale = 1 - Math.min(ad, 1.5) * 0.18;
-                      const opacity = Math.max(0, Math.min(1, 1 - ad * 0.72));
-                      const zIndex = 30 - Math.round(ad * 6);
-                      const isFront = ad < 0.48;
+                  <div className="col-span-6">
+                    <div className="relative mx-auto h-[min(58vh,450px)] w-full max-w-[520px]">
+                      {projects.map((project, idx) => {
+                        const d = idx - scrollAct;
+                        const ad = Math.abs(d);
+                        const Icon = CATEGORY_ICONS[project.category];
+                        const translateY = d * 116;
+                        const rotate = d * 2;
+                        const scale = 1 - Math.min(ad, 1.4) * 0.16;
+                        const opacity = Math.max(0, Math.min(1, 1 - ad * 1.12));
+                        const zIndex = 30 - Math.round(ad * 6);
+                        const isFront = ad < 0.48;
 
-                      return (
-                        <article
-                          key={project.slug}
-                          aria-hidden={!isFront}
-                          style={{
-                            transform: `translate3d(0, ${translateY.toFixed(2)}%, 0) rotate(${rotate.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
-                            opacity: Number(opacity.toFixed(3)),
-                            zIndex,
-                            pointerEvents: isFront ? 'auto' : 'none',
-                          }}
-                          className="absolute inset-0 flex flex-col justify-between rounded-3xl border border-[var(--border-control)] bg-[var(--bg-card)] p-6 shadow-2xl will-change-[transform,opacity]"
-                        >
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="inline-flex items-center gap-2.5">
-                              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent-text)]">
-                                <Icon aria-hidden="true" className="h-4 w-4" />
-                              </span>
-                              <span className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[var(--accent-text)]">
-                                0{idx + 1} · {dict.projects.categories[project.category]}
-                              </span>
+                        return (
+                          <article
+                            key={project.slug}
+                            aria-hidden={!isFront}
+                            style={{
+                              transform: `translate3d(0, ${translateY.toFixed(2)}%, 0) rotate(${rotate.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
+                              opacity: Number(opacity.toFixed(3)),
+                              zIndex,
+                              pointerEvents: isFront ? 'auto' : 'none',
+                            }}
+                            className="absolute inset-0 flex flex-col overflow-hidden rounded-3xl border border-[var(--border-control)] bg-[var(--bg-card)] p-5 shadow-2xl will-change-[transform,opacity]"
+                          >
+                            <div className="flex shrink-0 items-center justify-between gap-2">
+                              <div className="inline-flex items-center gap-2">
+                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent-text)]">
+                                  <Icon aria-hidden="true" className="h-4 w-4" />
+                                </span>
+                                <span className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[var(--accent-text)]">
+                                  0{idx + 1} · {dict.projects.categories[project.category]}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                <SampleBadge show={project.placeholder} />
+                                <span className="font-mono text-xs text-[var(--text-muted)]">
+                                  {project.year}
+                                </span>
+                              </div>
                             </div>
 
-                            <div className="flex items-center gap-2">
-                              <SampleBadge show={project.placeholder} />
-                              <span className="font-mono text-xs text-[var(--text-muted)]">
-                                {project.year}
-                              </span>
+                            <div className="my-3 min-h-0 flex-1 overflow-hidden">
+                              <ProjectMockup project={project} fill />
                             </div>
-                          </div>
 
-                          <div className="my-3">
-                            <ProjectMockup project={project} />
-                          </div>
-
-                          <div className="flex items-end justify-between gap-5 border-t border-[var(--border-card)] pt-4">
-                            <div className="min-w-0 flex-1">
-                              <h3 className="text-xl font-bold leading-snug text-[var(--text-main)]">
+                            <div className="shrink-0 border-t border-[var(--border-card)] pt-3.5">
+                              <h3 className="line-clamp-1 text-base font-bold leading-snug text-[var(--text-main)]">
                                 {l(project.title)}
                               </h3>
-                              <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
                                 {l(project.summary)}
                               </p>
-                              <ul className="mt-3 flex flex-wrap gap-1.5">
-                                {project.tech.map((t) => (
-                                  <li
-                                    key={t}
-                                    className="rounded-md bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[0.6875rem] text-[var(--text-muted)]"
-                                  >
-                                    {t}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
 
-                            <button
-                              type="button"
-                              tabIndex={isFront ? 0 : -1}
-                              onClick={() => setSelected(project)}
-                              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-xs font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-dark)]"
-                            >
-                              <span>{dict.projects.openDetailCta}</span>
-                            </button>
-                          </div>
-                        </article>
-                      );
-                    })}
+                              <div className="mt-3 flex items-center justify-between gap-3">
+                                <ul className="flex min-w-0 flex-wrap gap-1.5">
+                                  {project.tech.slice(0, 3).map((t) => (
+                                    <li
+                                      key={t}
+                                      className="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[0.6875rem] text-[var(--text-muted)]"
+                                    >
+                                      {t}
+                                    </li>
+                                  ))}
+                                </ul>
+
+                                <motion.button
+                                  type="button"
+                                  tabIndex={isFront ? 0 : -1}
+                                  onClick={() => setSelected(project)}
+                                  whileHover={{ scale: 1.04 }}
+                                  whileTap={{ scale: 0.96 }}
+                                  className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-dark)]"
+                                >
+                                  {dict.projects.openDetailCta}
+                                </motion.button>
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  <div className="col-span-5 flex flex-col items-end text-right">
+                  <div className="col-span-6 flex flex-col items-end text-right">
                     <HeadingReveal
                       id="projects-heading"
-                      label={dict.projects.sectionLabel}
                       line1={dict.projects.headingLine1}
                       line2={dict.projects.headingLine2}
                     />
 
-                    <p className="mt-3 max-w-xs text-sm leading-relaxed text-[var(--text-muted)]">
-                      {dict.projects.instruction}
-                    </p>
+                    <WordScrub
+                      text={dict.projects.instruction}
+                      className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--text-muted)]"
+                    />
                     <span className="mt-2 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-[var(--accent-text)]">
                       {dict.projects.scrollHint}
                     </span>
@@ -203,32 +208,38 @@ export function Projects() {
                         const isPassed = idx < activeIndex;
 
                         return (
-                          <button
+                          <div
                             key={project.slug}
-                            type="button"
-                            aria-pressed={isCurrent}
-                            onClick={() => scrollToProject(idx)}
                             style={{
                               transform: `translate3d(${curveOffset.toFixed(1)}px, 0, 0) scale(${(1 - Math.min(ad, 2) * 0.03).toFixed(3)})`,
-                              opacity: Math.max(0.42, 1 - ad * 0.22),
+                              opacity: Math.max(0.45, 1 - ad * 0.22),
                             }}
-                            className={`inline-flex min-h-11 max-w-full items-center gap-3 rounded-full border px-4 py-2 text-left text-xs font-semibold transition-colors duration-200 ${
-                              isCurrent
-                                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] shadow-lg'
-                                : 'border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[var(--accent)]'
-                            }`}
+                            className="max-w-full transition-opacity duration-200"
                           >
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-black/15">
-                              {isCurrent ? (
-                                <PiArrowRightBold aria-hidden="true" className="h-3.5 w-3.5" />
-                              ) : isPassed ? (
-                                <PiCheckBold aria-hidden="true" className="h-3.5 w-3.5" />
-                              ) : (
-                                <span className="font-mono text-[10px]">0{idx + 1}</span>
-                              )}
-                            </span>
-                            <span className="truncate">{l(project.title)}</span>
-                          </button>
+                            <motion.button
+                              type="button"
+                              aria-pressed={isCurrent}
+                              onClick={() => scrollToProject(idx)}
+                              whileHover={{ x: -4 }}
+                              whileTap={{ scale: 0.97 }}
+                              className={`inline-flex min-h-11 max-w-full items-center gap-3 rounded-full border px-4 py-2 text-left text-xs font-semibold transition-colors duration-200 ${
+                                isCurrent
+                                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] shadow-lg'
+                                  : 'border-[var(--border-control)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[var(--accent)]'
+                              }`}
+                            >
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-black/15">
+                                {isCurrent ? (
+                                  <PiArrowRightBold aria-hidden="true" className="h-3.5 w-3.5" />
+                                ) : isPassed ? (
+                                  <PiCheckBold aria-hidden="true" className="h-3.5 w-3.5" />
+                                ) : (
+                                  <span className="font-mono text-[10px]">0{idx + 1}</span>
+                                )}
+                              </span>
+                              <span className="truncate">{l(project.title)}</span>
+                            </motion.button>
+                          </div>
                         );
                       })}
                     </div>
@@ -242,11 +253,12 @@ export function Projects() {
             </div>
           )}
 
-          <div className={`mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 ${reduced ? '' : 'lg:hidden'}`}>
+          <div
+            className={`mx-auto max-w-7xl px-4 pt-24 pb-16 sm:px-6 sm:pb-20 ${reduced ? '' : 'lg:hidden'}`}
+          >
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <HeadingReveal
                 id={reduced ? 'projects-heading' : undefined}
-                label={dict.projects.sectionLabel}
                 line1={dict.projects.headingLine1}
                 line2={dict.projects.headingLine2}
               />
@@ -258,24 +270,22 @@ export function Projects() {
 
             <div
               className={`mt-10 ${
-                reduced
-                  ? 'grid grid-cols-1 gap-6 sm:grid-cols-2'
-                  : 'space-y-6'
+                reduced ? 'grid grid-cols-1 gap-6 sm:grid-cols-2' : 'space-y-6'
               }`}
             >
               {projects.map((project, idx) => {
                 const Icon = CATEGORY_ICONS[project.category];
                 return (
-                  <article
+                  <motion.article
                     key={project.slug}
-                    style={
-                      reduced
-                        ? undefined
-                        : { top: `${78 + idx * 14}px` }
-                    }
+                    initial={reduced ? false : { opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+                    style={reduced ? undefined : { top: `${78 + idx * 14}px` }}
                     className={`${
                       reduced ? '' : 'sticky'
-                    } flex flex-col justify-between rounded-3xl border border-[var(--border-control)] bg-[var(--bg-card)] p-4 shadow-xl sm:p-6`}
+                    } flex flex-col justify-between overflow-hidden rounded-3xl border border-[var(--border-control)] bg-[var(--bg-card)] p-4 shadow-xl sm:p-6`}
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -319,15 +329,16 @@ export function Projects() {
                         ))}
                       </ul>
 
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={reduced ? undefined : { scale: 0.96 }}
                         onClick={() => setSelected(project)}
                         className="inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-dark)]"
                       >
                         {dict.projects.openDetailCta}
-                      </button>
+                      </motion.button>
                     </div>
-                  </article>
+                  </motion.article>
                 );
               })}
             </div>

@@ -1,4 +1,5 @@
 import { useState, type FocusEvent, type FormEvent } from 'react';
+import { motion } from 'motion/react';
 import {
   PiArrowUpRightBold,
   PiCheckBold,
@@ -11,10 +12,10 @@ import {
 } from 'react-icons/pi';
 import { profile } from '../data/profile';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useReducedMotionPref } from '../hooks/useReducedMotionPref';
 import { submitContactForm } from '../lib/formspree';
 import { HeadingReveal } from '../components/motion/HeadingReveal';
 import { Magnetic } from '../components/motion/Magnetic';
-import { Reveal } from '../components/motion/Reveal';
 import { WordScrub } from '../components/motion/WordScrub';
 import { SampleBadge } from '../components/ui/SampleBadge';
 import { Toast, type ToastMessage } from '../components/ui/Toast';
@@ -29,6 +30,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Contact() {
   const { dict } = useLanguage();
+  const reduced = useReducedMotionPref();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -119,12 +121,18 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="border-t border-[var(--border-card)] bg-[var(--bg-main)] pt-16 pb-24 sm:py-20 lg:py-28"
+      className="border-t border-[var(--border-card)] bg-[var(--bg-main)] pt-24 pb-24 sm:pt-28 sm:pb-20 lg:pt-28 lg:pb-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
-            <div className="mb-5 inline-flex items-center gap-3 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] py-1.5 pr-4 pl-1.5">
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+              className="mb-5 inline-flex items-center gap-3 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] py-1.5 pr-4 pl-1.5"
+            >
               <div className="relative h-10 w-10 overflow-hidden rounded-full border border-[var(--accent)] bg-[var(--bg-subtle)]">
                 <img
                   src={profile.portraitSrc}
@@ -146,11 +154,10 @@ export function Contact() {
                   {profile.available ? dict.hero.availableText : dict.hero.unavailableText}
                 </span>
               </div>
-            </div>
+            </motion.div>
 
             <HeadingReveal
               id="contact-heading"
-              label={dict.contact.sectionLabel}
               line1={dict.contact.headingLine1}
               line2={dict.contact.headingLine2}
             />
@@ -160,67 +167,91 @@ export function Contact() {
               className="mt-5 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base"
             />
 
-            <Reveal className="mt-6">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                        {dict.contact.emailCardLabel}
-                      </span>
-                      <SampleBadge show={profile.emailPlaceholder} />
-                    </div>
-                    <a
-                      href={`mailto:${profile.email}`}
-                      className="mt-1 inline-flex min-h-11 items-center gap-2 break-all text-sm font-bold text-[var(--text-main)] transition-colors hover:text-[var(--accent-text)]"
-                    >
-                      <PiEnvelopeSimpleBold
-                        aria-hidden="true"
-                        className="h-4 w-4 shrink-0 text-[var(--accent-text)]"
-                      />
-                      <span>{profile.email}</span>
-                    </a>
+            <div className="mt-6 space-y-3">
+              <motion.div
+                initial={reduced ? false : { opacity: 0, y: 16 }}
+                whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                whileHover={reduced ? undefined : { y: -2 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 transition-colors hover:border-[var(--border-control)]"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                      {dict.contact.emailCardLabel}
+                    </span>
+                    <SampleBadge show={profile.emailPlaceholder} />
                   </div>
-
-                  <Magnetic>
-                    <button
-                      type="button"
-                      onClick={handleCopyEmail}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--border-control)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-bold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)] active:scale-95"
-                    >
-                      {copied ? (
-                        <PiCheckBold
-                          aria-hidden="true"
-                          className="h-4 w-4 text-[var(--status-available)]"
-                        />
-                      ) : (
-                        <PiCopyBold aria-hidden="true" className="h-4 w-4" />
-                      )}
-                      <span>{copied ? dict.contact.copiedEmail : dict.contact.copyEmail}</span>
-                    </button>
-                  </Magnetic>
+                  <a
+                    href={`mailto:${profile.email}`}
+                    className="mt-1 inline-flex min-h-11 items-center gap-2 break-all text-sm font-bold text-[var(--text-main)] transition-colors hover:text-[var(--accent-text)]"
+                  >
+                    <PiEnvelopeSimpleBold
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 text-[var(--accent-text)]"
+                    />
+                    <span>{profile.email}</span>
+                  </a>
                 </div>
 
-                {socialCards.map(({ label, url, Icon }) => (
-                  <a
-                    key={label}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-[var(--border-control)] bg-[var(--bg-card)] px-4 py-3 text-sm font-bold text-[var(--text-main)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+                <Magnetic>
+                  <motion.button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    whileHover={reduced ? undefined : { scale: 1.03 }}
+                    whileTap={reduced ? undefined : { scale: 0.95 }}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--border-control)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-bold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
                   >
-                    <span className="inline-flex items-center gap-3">
-                      <Icon aria-hidden="true" className="h-4 w-4 text-[var(--accent-text)]" />
-                      <span>{label}</span>
-                    </span>
-                    <PiArrowUpRightBold aria-hidden="true" className="h-4 w-4" />
-                  </a>
-                ))}
-              </div>
-            </Reveal>
+                    {copied ? (
+                      <PiCheckBold
+                        aria-hidden="true"
+                        className="h-4 w-4 text-[var(--status-available)]"
+                      />
+                    ) : (
+                      <PiCopyBold aria-hidden="true" className="h-4 w-4" />
+                    )}
+                    <span>{copied ? dict.contact.copiedEmail : dict.contact.copyEmail}</span>
+                  </motion.button>
+                </Magnetic>
+              </motion.div>
+
+              {socialCards.map(({ label, url, Icon }, idx) => (
+                <motion.a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  initial={reduced ? false : { opacity: 0, y: 14 }}
+                  whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  whileHover={reduced ? undefined : { y: -3, x: 2 }}
+                  whileTap={reduced ? undefined : { scale: 0.98 }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 340,
+                    damping: 26,
+                    delay: idx * 0.05,
+                  }}
+                  className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-[var(--border-control)] bg-[var(--bg-card)] px-4 py-3 text-sm font-bold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+                >
+                  <span className="inline-flex items-center gap-3">
+                    <Icon aria-hidden="true" className="h-4 w-4 text-[var(--accent-text)]" />
+                    <span>{label}</span>
+                  </span>
+                  <PiArrowUpRightBold aria-hidden="true" className="h-4 w-4" />
+                </motion.a>
+              ))}
+            </div>
           </div>
 
-          <Reveal className="lg:col-span-7" delay={0.08}>
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 22 }}
+            whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 26, delay: 0.06 }}
+            className="lg:col-span-7"
+          >
             <div className="rounded-3xl border border-[var(--border-card)] bg-[var(--bg-card)] p-5 sm:p-7">
               <h3 className="text-lg font-bold text-[var(--text-main)]">
                 {dict.contact.formTitle}
@@ -361,17 +392,19 @@ export function Contact() {
                 )}
 
                 <Magnetic className="inline-flex w-full sm:w-auto">
-                  <button
+                  <motion.button
                     type="submit"
                     disabled={status === 'sending'}
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-dark)] active:scale-[0.99] disabled:opacity-70 sm:w-auto"
+                    whileHover={reduced ? undefined : { scale: 1.02 }}
+                    whileTap={reduced ? undefined : { scale: 0.97 }}
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-dark)] disabled:opacity-70 sm:w-auto"
                   >
                     {status === 'sending' ? dict.contact.submitSending : dict.contact.submitIdle}
-                  </button>
+                  </motion.button>
                 </Magnetic>
               </form>
             </div>
-          </Reveal>
+          </motion.div>
         </div>
       </div>
 

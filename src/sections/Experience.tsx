@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { AnimatePresence, motion } from 'motion/react';
 import type { IconType } from 'react-icons';
 import {
   PiBriefcaseBold,
@@ -13,7 +16,10 @@ import type { ExperienceKind } from '../data/types';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useReducedMotionPref } from '../hooks/useReducedMotionPref';
 import { HeadingReveal } from '../components/motion/HeadingReveal';
+import { WordScrub } from '../components/motion/WordScrub';
 import { SampleBadge } from '../components/ui/SampleBadge';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const KIND_ICONS: Record<ExperienceKind, IconType> = {
   asisten: PiGraduationCapBold,
@@ -37,10 +43,11 @@ export function Experience() {
   const bubbleRefs = useRef<(HTMLDivElement | null)[]>([]);
   const nodeRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<SVGSVGElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const manualLockUntil = useRef<number>(0);
 
   const [activeIdx, setActiveIdx] = useState(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [curves, setCurves] = useState<CurveGeometry | null>(null);
 
   const count = experiences.length;
@@ -70,8 +77,8 @@ export function Experience() {
   const computeCurves = useCallback(() => {
     const stage = stageRef.current;
     const node = nodeRef.current;
-    const rightCard = cardRef.current;
-    if (!stage || !node || !rightCard || window.innerWidth < 1024) return;
+    const rightDeck = cardRef.current;
+    if (!stage || !node || !rightDeck || window.innerWidth < 1024) return;
 
     const sr = stage.getBoundingClientRect();
     if (sr.width === 0 || sr.height === 0) return;
@@ -97,7 +104,7 @@ export function Experience() {
       });
     });
 
-    const cr = rightCard.getBoundingClientRect();
+    const cr = rightDeck.getBoundingClientRect();
     const cx = cr.left - sr.left;
     const cy = cr.top - sr.top + cr.height / 2;
     const startOutX = nx + nodeRadius;
@@ -127,24 +134,33 @@ export function Experience() {
 
   useEffect(() => {
     if (reduced || count <= 1) return;
+    const track = trackRef.current;
+    if (!track) return;
 
-    const onScroll = () => {
-      const track = trackRef.current;
-      if (!track || window.innerWidth < 1024) return;
-      const rect = track.getBoundingClientRect();
-      const scrollable = Math.max(1, rect.height - window.innerHeight);
-      const p = Math.min(1, Math.max(0, -rect.top / scrollable));
-      setScrollProgress(p);
+    const trigger = ScrollTrigger.create({
+      trigger: track,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.35,
+      onUpdate: (self) => {
+        if (window.innerWidth < 1024) return;
+        const p = self.progress;
 
-      if (Date.now() > manualLockUntil.current) {
-        const idx = Math.min(count - 1, Math.floor(p * count * 0.999));
-        setActiveIdx(idx);
-      }
-    };
+        if (ringRef.current) {
+          ringRef.current.style.transform = `rotate(${(p * 180).toFixed(1)}deg)`;
+        }
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${Math.max(0.04, p).toFixed(3)})`;
+        }
 
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+        if (Date.now() > manualLockUntil.current) {
+          const nextIdx = Math.min(count - 1, Math.floor(p * count * 0.999));
+          setActiveIdx((curr) => (curr === nextIdx ? curr : nextIdx));
+        }
+      },
+    });
+
+    return () => trigger.kill();
   }, [reduced, count]);
 
   const stepNext = () => {
@@ -169,17 +185,17 @@ export function Experience() {
           style={{ height: `${count * 66 + 44}vh` }}
           className="relative hidden lg:block"
         >
-          <div className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden pt-20 pb-8">
+          <div className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden pt-24 pb-8">
             <div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-6 px-8">
               <HeadingReveal
                 id="experience-heading"
-                label={dict.experience.sectionLabel}
                 line1={dict.experience.headingLine1}
                 line2={dict.experience.headingLine2}
               />
-              <p className="max-w-xs text-right text-sm leading-relaxed text-[var(--text-muted)]">
-                {dict.experience.subtitle}
-              </p>
+              <WordScrub
+                text={dict.experience.subtitle}
+                className="max-w-xs text-right text-sm leading-relaxed text-[var(--text-muted)]"
+              />
             </div>
 
             <div
@@ -226,15 +242,17 @@ export function Experience() {
 
               <div className="relative z-10 col-span-5 space-y-2.5 pr-4">
                 {bubbleItems.map((item, idx) => (
-                  <div
+                  <motion.div
                     key={item.label}
                     ref={(el) => {
                       bubbleRefs.current[idx] = el;
                     }}
-                    className={`rounded-2xl border bg-[var(--bg-card)] px-4 py-3 shadow-lg transition-all duration-300 ${
+                    whileHover={{ x: 4 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                    className={`rounded-2xl border bg-[var(--bg-card)] px-4 py-3 shadow-lg transition-colors duration-200 ${
                       item.highlight
                         ? 'border-[var(--accent)]'
-                        : 'border-[var(--border-card)]'
+                        : 'border-[var(--border-card)] hover:border-[var(--border-control)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -243,30 +261,35 @@ export function Experience() {
                       </span>
                       {item.sample && <SampleBadge show />}
                     </div>
-                    <p
-                      className={`mt-1 text-sm leading-snug ${
-                        idx === 0
-                          ? 'font-bold text-[var(--text-main)]'
-                          : item.highlight
-                            ? 'font-semibold text-[var(--accent-text)]'
-                            : 'text-[var(--text-main)]'
-                      }`}
-                    >
-                      {item.value}
-                    </p>
-                  </div>
+                    <AnimatePresence mode="wait">
+                      <motion.p
+                        key={`${activeIdx}-${item.label}`}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.2 }}
+                        className={`mt-1 text-sm leading-snug ${
+                          idx === 0
+                            ? 'font-bold text-[var(--text-main)]'
+                            : item.highlight
+                              ? 'font-semibold text-[var(--accent-text)]'
+                              : 'text-[var(--text-main)]'
+                        }`}
+                      >
+                        {item.value}
+                      </motion.p>
+                    </AnimatePresence>
+                  </motion.div>
                 ))}
               </div>
 
               <div className="relative z-10 col-span-3 flex items-center justify-center">
                 <div className="relative flex h-36 w-36 items-center justify-center">
                   <svg
+                    ref={ringRef}
                     aria-hidden="true"
                     viewBox="-64 -64 128 128"
-                    style={{
-                      transform: `rotate(${(scrollProgress * 150).toFixed(1)}deg)`,
-                    }}
-                    className="pointer-events-none absolute inset-0 h-full w-full"
+                    className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
                   >
                     <circle
                       cx="0"
@@ -289,8 +312,10 @@ export function Experience() {
                     />
                   </svg>
 
-                  <div
+                  <motion.div
                     ref={nodeRef}
+                    whileHover={{ scale: 1.06 }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 24 }}
                     className="h-24 w-24 overflow-hidden rounded-full border-2 border-[var(--accent)] bg-[var(--bg-card)] shadow-2xl"
                   >
                     <img
@@ -301,73 +326,134 @@ export function Experience() {
                       loading="lazy"
                       className="h-full w-full object-cover object-top"
                     />
-                  </div>
+                  </motion.div>
                 </div>
               </div>
 
-              <div className="relative z-10 col-span-4 pl-4">
+              {/* 3D Stacked Activity Card Deck: cycling cards shift backward into layered depth */}
+              <div className="relative z-10 col-span-4 pl-4 pr-10">
                 <div
                   ref={cardRef}
-                  className="relative overflow-hidden rounded-3xl border border-[var(--border-control)] bg-[var(--bg-card)] p-6 shadow-2xl"
+                  data-experience-deck="true"
+                  className="relative h-[338px] w-full max-w-[348px]"
                 >
-                  {isOngoing && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-y-0 left-0 w-1 bg-[var(--accent)]"
-                    />
-                  )}
+                  {experiences.map((exp, idx) => {
+                    const rel = (idx - activeIdx + count) % count;
+                    const isFront = rel === 0;
+                    const ExpIcon = KIND_ICONS[exp.kind];
+                    const expOngoing = !exp.end;
+                    const expPeriod = formatPeriod(exp.start, exp.end);
 
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold tracking-[0.12em] text-[var(--accent-text)]">
-                      0{activeIdx + 1} / 0{count}
-                    </span>
-                    <span className="rounded-full border border-[var(--border-card)] bg-[var(--bg-subtle)] px-3 py-0.5 font-mono text-[0.6875rem] text-[var(--text-muted)]">
-                      {dict.experience.kinds[activeExp.kind]}
-                    </span>
-                  </div>
+                    const layerOpacity =
+                      rel === 0 ? 1 : rel === 1 ? 0.62 : rel === 2 ? 0.34 : 0.16;
 
-                  <div className="my-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--accent-tint)] text-[var(--accent-text)]">
-                    <ActiveIcon aria-hidden="true" className="h-8 w-8" />
-                  </div>
-
-                  <h3 className="text-xl font-bold leading-snug text-[var(--text-main)]">
-                    {l(activeExp.org)}
-                  </h3>
-                  <p className="mt-1 font-mono text-xs text-[var(--text-muted)]">
-                    {period}
-                  </p>
-
-                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-[var(--border-card)] pt-4">
-                    <div className="flex items-center gap-1.5">
-                      {experiences.map((exp, i) => (
-                        <button
-                          key={exp.id}
-                          type="button"
-                          onClick={() => selectRole(i)}
-                          aria-label={`0${i + 1}: ${l(exp.role)}`}
-                          aria-pressed={i === activeIdx}
-                          className="inline-flex min-h-11 min-w-7 items-center justify-center"
-                        >
+                    return (
+                      <motion.article
+                        key={exp.id}
+                        data-deck-card={idx}
+                        data-stack-rel={rel}
+                        aria-hidden={!isFront}
+                        onClick={!isFront ? () => selectRole(idx) : undefined}
+                        initial={false}
+                        animate={{
+                          x: rel * 16,
+                          y: -rel * 13,
+                          rotate: rel * 3.8,
+                          scale: 1 - rel * 0.055,
+                          opacity: layerOpacity,
+                        }}
+                        whileHover={
+                          isFront
+                            ? { y: -4, transition: { type: 'spring', stiffness: 360, damping: 24 } }
+                            : undefined
+                        }
+                        transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+                        style={{
+                          zIndex: 30 - rel,
+                          transformOrigin: 'center bottom',
+                        }}
+                        className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border bg-[var(--bg-card)] p-6 shadow-2xl ${
+                          isFront
+                            ? 'border-[var(--border-control)]'
+                            : 'cursor-pointer border-[var(--border-card)]'
+                        }`}
+                      >
+                        {expOngoing && (
                           <span
-                            className={`block h-2 rounded-full transition-all duration-300 ${
-                              i === activeIdx
-                                ? 'w-6 bg-[var(--accent)]'
-                                : 'w-2 bg-[var(--border-control)]'
-                            }`}
+                            aria-hidden="true"
+                            className="absolute inset-y-0 left-0 w-1 bg-[var(--accent)]"
                           />
-                        </button>
-                      ))}
-                    </div>
+                        )}
 
-                    <button
-                      type="button"
-                      onClick={stepNext}
-                      aria-label={dict.experience.nextRoleAria}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--border-control)] bg-[var(--bg-subtle)] text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
-                    >
-                      <PiCaretRightBold aria-hidden="true" className="h-4 w-4" />
-                    </button>
-                  </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-semibold tracking-[0.12em] text-[var(--accent-text)]">
+                            0{idx + 1} / 0{count}
+                          </span>
+                          <span className="rounded-full border border-[var(--border-card)] bg-[var(--bg-subtle)] px-3 py-0.5 font-mono text-[0.6875rem] text-[var(--text-muted)]">
+                            {dict.experience.kinds[exp.kind]}
+                          </span>
+                        </div>
+
+                        <div className="my-auto py-3">
+                          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-tint)] text-[var(--accent-text)]">
+                            <ExpIcon aria-hidden="true" className="h-7 w-7" />
+                          </div>
+
+                          <h3 className="text-lg font-bold leading-snug text-[var(--text-main)]">
+                            {l(exp.role)}
+                          </h3>
+                          <p className="mt-1 text-xs font-medium text-[var(--text-muted)]">
+                            {l(exp.org)}
+                          </p>
+                          <p className="mt-1.5 font-mono text-[0.7rem] text-[var(--accent-text)]">
+                            {expPeriod}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 border-t border-[var(--border-card)] pt-3.5">
+                          <div className="flex items-center gap-1.5">
+                            {experiences.map((dotExp, dotIdx) => (
+                              <button
+                                key={dotExp.id}
+                                type="button"
+                                tabIndex={isFront ? 0 : -1}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  selectRole(dotIdx);
+                                }}
+                                aria-label={`0${dotIdx + 1}: ${l(dotExp.role)}`}
+                                aria-pressed={dotIdx === activeIdx}
+                                className="inline-flex min-h-11 min-w-7 items-center justify-center"
+                              >
+                                <span
+                                  className={`block h-2 rounded-full transition-all duration-300 ${
+                                    dotIdx === activeIdx
+                                      ? 'w-6 bg-[var(--accent)]'
+                                      : 'w-2 bg-[var(--border-control)]'
+                                  }`}
+                                />
+                              </button>
+                            ))}
+                          </div>
+
+                          <motion.button
+                            type="button"
+                            tabIndex={isFront ? 0 : -1}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              stepNext();
+                            }}
+                            aria-label={dict.experience.nextRoleAria}
+                            whileHover={{ scale: 1.08 }}
+                            whileTap={{ scale: 0.92 }}
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--border-control)] bg-[var(--bg-subtle)] text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
+                          >
+                            <PiCaretRightBold aria-hidden="true" className="h-4 w-4" />
+                          </motion.button>
+                        </div>
+                      </motion.article>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -375,8 +461,9 @@ export function Experience() {
             <div className="mx-auto w-full max-w-7xl px-8">
               <div className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--border-card)]">
                 <div
-                  style={{ width: `${(scrollProgress * 100).toFixed(1)}%` }}
-                  className="h-full bg-[var(--accent)] transition-[width] duration-150"
+                  ref={progressBarRef}
+                  style={{ transform: 'scaleX(0.04)', transformOrigin: 'left center' }}
+                  className="h-full w-full bg-[var(--accent)] will-change-transform"
                 />
               </div>
             </div>
@@ -384,11 +471,12 @@ export function Experience() {
         </div>
       )}
 
-      <div className={`mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 ${reduced ? '' : 'lg:hidden'}`}>
+      <div
+        className={`mx-auto max-w-7xl px-4 pt-24 pb-16 sm:px-6 sm:pt-28 sm:pb-20 ${reduced ? '' : 'lg:hidden'}`}
+      >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <HeadingReveal
             id={reduced ? 'experience-heading' : undefined}
-            label={dict.experience.sectionLabel}
             line1={dict.experience.headingLine1}
             line2={dict.experience.headingLine2}
           />
@@ -402,11 +490,12 @@ export function Experience() {
             const Icon = KIND_ICONS[exp.kind];
             const selected = idx === activeIdx;
             return (
-              <button
+              <motion.button
                 key={exp.id}
                 type="button"
                 aria-pressed={selected}
                 onClick={() => selectRole(idx)}
+                whileTap={reduced ? undefined : { scale: 0.96 }}
                 className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
                   selected
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
@@ -414,8 +503,10 @@ export function Experience() {
                 }`}
               >
                 <Icon aria-hidden="true" className="h-4 w-4" />
-                <span>0{idx + 1} · {dict.experience.kinds[exp.kind]}</span>
-              </button>
+                <span>
+                  0{idx + 1} · {dict.experience.kinds[exp.kind]}
+                </span>
+              </motion.button>
             );
           })}
         </div>
@@ -441,9 +532,12 @@ export function Experience() {
         </div>
 
         <div className="relative mt-4 space-y-2.5 border-l-2 border-[var(--border-card)] pl-4">
-          {bubbleItems.map((item) => (
-            <div
-              key={item.label}
+          {bubbleItems.map((item, idx) => (
+            <motion.div
+              key={`${activeIdx}-${item.label}`}
+              initial={reduced ? false : { opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.24, delay: idx * 0.04 }}
               className={`relative rounded-2xl border bg-[var(--bg-card)] p-4 ${
                 item.highlight ? 'border-[var(--accent)]' : 'border-[var(--border-card)]'
               }`}
@@ -457,7 +551,7 @@ export function Experience() {
               <p className="mt-1 text-sm font-medium leading-relaxed text-[var(--text-main)]">
                 {item.value}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

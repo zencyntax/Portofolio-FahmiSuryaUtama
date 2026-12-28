@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
+import { motion } from 'motion/react';
 import {
   PiArrowUpRightBold,
   PiCertificateBold,
@@ -12,6 +13,7 @@ import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 import { certificates } from '../data/certificates';
 import { formatTemplate, useLanguage } from '../i18n/LanguageContext';
+import { useReducedMotionPref } from '../hooks/useReducedMotionPref';
 import { TechIcon } from '../components/ui/TechIcon';
 import { Magnetic } from '../components/motion/Magnetic';
 import { SlotWordmark } from '../components/motion/SlotWordmark';
@@ -27,6 +29,7 @@ const HERO_DOCK_ICONS: { key: TechIconKey; label: string }[] = [
 
 export function Hero() {
   const { dict, l } = useLanguage();
+  const reduced = useReducedMotionPref();
   const sectionRef = useRef<HTMLElement>(null);
   const wordParallaxRef = useRef<HTMLDivElement>(null);
   const portraitParallaxRef = useRef<HTMLDivElement>(null);
@@ -53,9 +56,9 @@ export function Hero() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         tl.from('[data-hero-portrait]', {
-          y: 36,
+          y: 44,
           opacity: 0,
-          duration: 0.78,
+          duration: 0.82,
         })
           .from(
             '[data-hero-stagger]',
@@ -94,7 +97,7 @@ export function Hero() {
           )
           .to('[data-hero-port]', { xPercent: -8, ease: 'none' }, 0)
           .to('[data-hero-folio]', { xPercent: 8, ease: 'none' }, 0)
-          .to('[data-hero-portrait-stage]', { yPercent: 9, ease: 'none' }, 0);
+          .to('[data-hero-portrait-stage]', { yPercent: 10, ease: 'none' }, 0);
       });
 
       mm.add('(prefers-reduced-motion: no-preference) and (pointer: fine)', () => {
@@ -106,8 +109,8 @@ export function Hero() {
         const wordX = gsap.quickTo(wordEl, 'x', { duration: 0.6, ease: 'power2.out' });
         const wordY = gsap.quickTo(wordEl, 'y', { duration: 0.6, ease: 'power2.out' });
         const portX = gsap.quickTo(portraitEl, 'x', { duration: 0.55, ease: 'power2.out' });
-        const portY = gsap.quickTo(portraitEl, 'y', { duration: 0.55, ease: 'power2.out' });
 
+        // Portrait tracks mouse horizontally only so its lower edge stays grounded on the bottom bar.
         const onMove = (event: MouseEvent) => {
           const rect = el.getBoundingClientRect();
           const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -115,14 +118,12 @@ export function Hero() {
           wordX(nx * -20);
           wordY(ny * -10);
           portX(nx * 14);
-          portY(ny * 7);
         };
 
         const onLeave = () => {
           wordX(0);
           wordY(0);
           portX(0);
-          portY(0);
         };
 
         el.addEventListener('mousemove', onMove);
@@ -135,6 +136,11 @@ export function Hero() {
     },
     { scope: sectionRef },
   );
+
+  const springHover = reduced
+    ? undefined
+    : { y: -3, scale: 1.02, transition: { type: 'spring' as const, stiffness: 420, damping: 26 } };
+  const springTap = reduced ? undefined : { scale: 0.98 };
 
   return (
     <section
@@ -175,13 +181,13 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-end px-4 pt-6 pb-8 sm:px-6 lg:px-8 lg:pb-10">
-        <div className="grid w-full grid-cols-1 gap-7 sm:grid-cols-12 sm:items-end lg:gap-6">
+      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-end overflow-hidden px-4 pt-6 pb-0 sm:px-6 lg:px-8">
+        <div className="grid w-full grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-12 sm:items-end">
           <div
             data-hero-portrait-stage
-            className="pointer-events-none order-1 flex justify-center sm:order-2 sm:col-span-5 lg:order-2 lg:col-span-5"
+            className="pointer-events-none order-1 flex items-end justify-center self-end pb-0 sm:order-2 sm:col-span-5 lg:order-2 lg:col-span-5"
           >
-            <div ref={portraitParallaxRef} data-hero-portrait className="relative">
+            <div ref={portraitParallaxRef} data-hero-portrait className="relative leading-none">
               <img
                 src={profile.portraitSrc}
                 alt={dict.hero.portraitAlt}
@@ -189,26 +195,20 @@ export function Hero() {
                 height={profile.portraitHeight}
                 fetchPriority="high"
                 decoding="async"
-                className="portrait-rim mx-auto aspect-[861/1184] h-[250px] w-auto max-w-full object-contain sm:h-[360px] lg:h-[475px]"
+                className="portrait-rim mx-auto block h-[270px] w-auto max-w-full align-bottom object-contain sm:h-[400px] lg:h-[min(66svh,545px)]"
               />
             </div>
           </div>
 
-          <div className="pointer-events-auto relative order-2 sm:order-1 sm:col-span-7 lg:order-1 lg:col-span-4 lg:pb-2">
+          <div className="pointer-events-auto relative order-2 pb-2 sm:order-1 sm:col-span-7 sm:pb-9 lg:order-1 lg:col-span-4 lg:pb-10">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl bg-[var(--bg-main)]/80 blur-xl"
             />
-            <p
-              data-hero-stagger
-              className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]"
-            >
-              {dict.hero.sectionLabel}
-            </p>
 
             <p
               data-hero-stagger
-              className="mt-1.5 font-script text-3xl font-bold text-[var(--accent-text)] sm:text-[2.15rem]"
+              className="font-script text-3xl font-bold text-[var(--accent-text)] sm:text-[2.25rem]"
             >
               {dict.hero.greeting}
             </p>
@@ -240,23 +240,27 @@ export function Hero() {
 
             <div data-hero-stagger className="mt-5 flex flex-wrap items-center gap-2.5">
               <Magnetic>
-                <a
+                <motion.a
                   href="#projects"
-                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--accent)] px-6 py-2.5 text-xs font-bold tracking-wide text-[var(--on-accent)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-dark)] active:translate-y-0 sm:text-sm"
+                  whileHover={springHover}
+                  whileTap={springTap}
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--accent)] px-6 py-2.5 text-xs font-bold tracking-wide text-[var(--on-accent)] transition-colors duration-200 hover:bg-[var(--accent-dark)] sm:text-sm"
                 >
                   {dict.hero.ctaProjects}
-                </a>
+                </motion.a>
               </Magnetic>
 
               {profile.cvUrl ? (
-                <a
+                <motion.a
                   href={profile.cvUrl}
                   download
-                  className="macos-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-[var(--text-main)] transition-transform duration-200 hover:-translate-y-0.5"
+                  whileHover={springHover}
+                  whileTap={springTap}
+                  className="macos-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-[var(--text-main)]"
                 >
                   <PiDownloadSimpleBold aria-hidden="true" className="h-3.5 w-3.5" />
                   <span>{dict.hero.downloadCv}</span>
-                </a>
+                </motion.a>
               ) : (
                 <button
                   type="button"
@@ -270,11 +274,13 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="pointer-events-auto order-3 flex flex-col gap-2 sm:order-3 sm:col-span-12 sm:flex-row sm:flex-wrap sm:justify-end lg:order-3 lg:col-span-3 lg:ml-auto lg:w-full lg:max-w-[232px] lg:flex-col lg:pb-2">
+          <div className="pointer-events-auto order-3 flex flex-col gap-2 pb-6 sm:order-3 sm:col-span-12 sm:flex-row sm:flex-wrap sm:justify-end sm:pb-8 lg:order-3 lg:col-span-3 lg:ml-auto lg:w-full lg:max-w-[232px] lg:flex-col lg:pb-10">
             <div data-hero-card className="sm:w-auto lg:w-full">
-              <a
+              <motion.a
                 href="#projects"
-                className="macos-pill group flex min-h-11 items-center justify-between gap-2.5 rounded-full px-3 py-1.5 transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-0.5"
+                whileHover={springHover}
+                whileTap={springTap}
+                className="macos-pill group flex min-h-11 items-center justify-between gap-2.5 rounded-full px-3 py-1.5"
               >
                 <span className="flex items-center gap-2.5">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-tint)] text-[var(--accent-text)] transition-transform duration-300 group-hover:scale-105">
@@ -295,13 +301,15 @@ export function Hero() {
                     {dict.meta.sampleBadge}
                   </span>
                 )}
-              </a>
+              </motion.a>
             </div>
 
             <div data-hero-card className="sm:w-auto lg:w-full">
-              <a
+              <motion.a
                 href="#certificates"
-                className="macos-pill group flex min-h-11 items-center justify-between gap-2.5 rounded-full px-3 py-1.5 transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-0.5"
+                whileHover={springHover}
+                whileTap={springTap}
+                className="macos-pill group flex min-h-11 items-center justify-between gap-2.5 rounded-full px-3 py-1.5"
               >
                 <span className="flex items-center gap-2.5">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-tint)] text-[var(--accent-text)] transition-transform duration-300 group-hover:scale-105">
@@ -322,14 +330,16 @@ export function Hero() {
                     {dict.meta.sampleBadge}
                   </span>
                 )}
-              </a>
+              </motion.a>
             </div>
 
             <div data-hero-card className="sm:w-auto lg:w-full">
-              <a
+              <motion.a
                 href="#about"
+                whileHover={springHover}
+                whileTap={springTap}
                 aria-label={dict.hero.widgetDockAria}
-                className="macos-pill flex min-h-11 items-center justify-between gap-1.5 rounded-full px-3.5 py-1.5 transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-0.5"
+                className="macos-pill flex min-h-11 items-center justify-between gap-1.5 rounded-full px-3.5 py-1.5"
               >
                 {HERO_DOCK_ICONS.map(({ key, label }) => (
                   <span
@@ -340,13 +350,13 @@ export function Hero() {
                     <TechIcon iconKey={key} className="h-3.5 w-3.5" />
                   </span>
                 ))}
-              </a>
+              </motion.a>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="relative z-10 border-t border-[var(--border-card)] bg-[var(--bg-main)]/85">
+      <div className="relative z-10 border-t border-[var(--border-card)] bg-[var(--bg-main)]">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-2.5 text-xs sm:flex-row sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-center gap-2 text-[var(--text-muted)] sm:justify-start">
             <PiMapPinBold aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />

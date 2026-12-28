@@ -2,12 +2,13 @@ import { useEffect, type ReactNode } from 'react';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from '../../lib/gsap';
 import { useReducedMotionPref } from '../../hooks/useReducedMotionPref';
+import { NAV_JUMP_EVENT, isSectionId } from '../../hooks/useActiveSection';
 
 let activeLenis: Lenis | null = null;
 
 export function scrollToY(targetTop: number, immediate = false) {
   if (activeLenis && !immediate) {
-    activeLenis.scrollTo(targetTop);
+    activeLenis.scrollTo(targetTop, { duration: 1.1 });
     return;
   }
   window.scrollTo({
@@ -43,26 +44,57 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     gsap.ticker.add(tickerCallback);
     gsap.ticker.lagSmoothing(0);
 
-    const onAnchorClick = (event: MouseEvent) => {
-      const target = (event.target as HTMLElement | null)?.closest('a[href^="#"]');
-      if (!target) return;
-      const hash = target.getAttribute('href');
-      if (!hash || hash === '#') return;
-      const dest = document.querySelector<HTMLElement>(hash);
-      if (!dest) return;
-      event.preventDefault();
-      lenis.scrollTo(dest, { offset: hash === '#home' ? 0 : -64 });
-      history.pushState(null, '', hash);
-    };
-
-    document.addEventListener('click', onAnchorClick);
-
     return () => {
-      document.removeEventListener('click', onAnchorClick);
       gsap.ticker.remove(tickerCallback);
       lenis.destroy();
       activeLenis = null;
     };
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+
+    const onAnchorClick = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const anchor = (event.target as HTMLElement | null)?.closest('a[href^="#"]');
+      if (!anchor) return;
+      const hash = anchor.getAttribute('href');
+      if (!hash || hash.length < 2) return;
+      const id = hash.slice(1);
+      const dest = document.getElementById(id);
+      if (!dest) return;
+
+      event.preventDefault();
+      if (isSectionId(id)) {
+        window.dispatchEvent(new CustomEvent(NAV_JUMP_EVENT, { detail: id }));
+      }
+
+      // Land exactly on the section's top edge so the previous section's tail never shows.
+      const targetTop = dest.getBoundingClientRect().top + window.scrollY;
+      if (activeLenis) {
+        activeLenis.scrollTo(targetTop, { duration: 1.1 });
+      } else {
+        window.scrollTo({ top: targetTop, behavior: reducedMotion ? 'auto' : 'smooth' });
+      }
+      history.pushState(null, '', hash);
+
+      if (!isSectionId(id)) {
+        if (!dest.hasAttribute('tabindex')) dest.setAttribute('tabindex', '-1');
+        dest.focus({ preventScroll: true });
+      }
+    };
+
+    document.addEventListener('click', onAnchorClick);
+    return () => document.removeEventListener('click', onAnchorClick);
   }, [reducedMotion]);
 
   return <>{children}</>;

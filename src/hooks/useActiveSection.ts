@@ -11,43 +11,61 @@ export const SECTION_IDS = [
 
 export type SectionId = (typeof SECTION_IDS)[number];
 
+export const NAV_JUMP_EVENT = 'portfolio:nav-jump';
+
+export function isSectionId(value: string): value is SectionId {
+  return (SECTION_IDS as readonly string[]).includes(value);
+}
+
 export function useActiveSection(): SectionId {
   const [active, setActive] = useState<SectionId>('home');
 
   useEffect(() => {
-    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
-    if (elements.length === 0) return;
+    let lockedId: SectionId | null = null;
+    let unlockTimer = 0;
 
-    const ratios = new Map<string, number>();
+    // Scroll-line detection stays correct for very tall sticky tracks, unlike intersection ratios.
+    const compute = () => {
+      if (lockedId) {
+        setActive(lockedId);
+        return;
+      }
+      const triggerY = window.innerHeight * 0.35;
+      let current: SectionId = 'home';
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          current = id;
+        }
+      }
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (atBottom) current = 'contact';
+      setActive(current);
+    };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
-        }
-        let bestId: SectionId = 'home';
-        let bestRatio = -1;
-        for (const id of SECTION_IDS) {
-          const r = ratios.get(id) ?? 0;
-          if (r > bestRatio) {
-            bestRatio = r;
-            bestId = id;
-          }
-        }
-        if (bestRatio > 0) {
-          setActive(bestId);
-        }
-      },
-      {
-        rootMargin: '-18% 0px -45% 0px',
-        threshold: [0, 0.15, 0.35, 0.6, 0.85],
-      },
-    );
+    const onNavJump = (event: Event) => {
+      const id = (event as CustomEvent<SectionId>).detail;
+      if (!isSectionId(id)) return;
+      lockedId = id;
+      setActive(id);
+      window.clearTimeout(unlockTimer);
+      unlockTimer = window.setTimeout(() => {
+        lockedId = null;
+        compute();
+      }, 1400);
+    };
 
-    for (const el of elements) observer.observe(el);
-    return () => observer.disconnect();
+    compute();
+    window.addEventListener('scroll', compute, { passive: true });
+    window.addEventListener('resize', compute, { passive: true });
+    window.addEventListener(NAV_JUMP_EVENT, onNavJump);
+    return () => {
+      window.removeEventListener('scroll', compute);
+      window.removeEventListener('resize', compute);
+      window.removeEventListener(NAV_JUMP_EVENT, onNavJump);
+      window.clearTimeout(unlockTimer);
+    };
   }, []);
 
   return active;

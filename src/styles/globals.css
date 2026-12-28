@@ -13,7 +13,7 @@
     background-color: var(--bg-main);
     color: var(--text-main);
     font-family: var(--font-sans);
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 0;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }

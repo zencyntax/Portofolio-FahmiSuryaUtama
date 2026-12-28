@@ -11,6 +11,7 @@ import type { CertificateCategory } from '../data/types';
 import { formatTemplate, useLanguage } from '../i18n/LanguageContext';
 import { useReducedMotionPref } from '../hooks/useReducedMotionPref';
 import { HeadingReveal } from '../components/motion/HeadingReveal';
+import { WordScrub } from '../components/motion/WordScrub';
 import { FilterPills, type FilterOption } from '../components/ui/FilterPills';
 import { CertPreview } from '../components/ui/CertPreview';
 import { CertificateFolder } from '../components/ui/CertificateFolder';
@@ -89,19 +90,19 @@ export function Certificates() {
     <section
       id="certificates"
       aria-labelledby="certificates-heading"
-      className="border-t border-[var(--border-card)] bg-[var(--bg-main)] py-16 sm:py-20 lg:py-28"
+      className="border-t border-[var(--border-card)] bg-[var(--bg-main)] pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-28 lg:pb-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <HeadingReveal
             id="certificates-heading"
-            label={dict.certificates.sectionLabel}
             line1={dict.certificates.headingLine1}
             line2={dict.certificates.headingLine2}
           />
-          <p className="max-w-xs text-xs leading-relaxed text-[var(--text-muted)] sm:text-right sm:text-sm">
-            {dict.certificates.subtitle}
-          </p>
+          <WordScrub
+            text={dict.certificates.subtitle}
+            className="max-w-xs text-xs leading-relaxed text-[var(--text-muted)] sm:text-right sm:text-sm"
+          />
         </div>
 
         <CertificateFolder items={certificates} onSelect={openFromFolder} />
@@ -139,18 +140,32 @@ export function Certificates() {
         ) : (
           <motion.div
             layout={!reduced}
-            className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            className="relative mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
           >
             <AnimatePresence mode="popLayout">
-              {filtered.map((cert) => (
+              {filtered.map((cert, idx) => (
                 <motion.article
                   key={cert.id}
                   layout={!reduced}
-                  initial={reduced ? false : { opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.22 }}
-                  className="group flex flex-col justify-between rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 transition-all duration-300 hover:-translate-y-1.5 hover:-rotate-[0.4deg] hover:border-[var(--accent)] sm:p-5"
+                  initial={reduced ? false : { opacity: 0, y: 16, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                  whileHover={
+                    reduced
+                      ? undefined
+                      : {
+                          y: -6,
+                          scale: 1.01,
+                          transition: { type: 'spring', stiffness: 360, damping: 24 },
+                        }
+                  }
+                  transition={{
+                    type: 'spring',
+                    stiffness: 300,
+                    damping: 26,
+                    delay: Math.min(idx * 0.03, 0.15),
+                  }}
+                  className="group flex flex-col justify-between rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 transition-colors duration-200 hover:border-[var(--accent)] sm:p-5"
                 >
                   <div>
                     <CertPreview
@@ -174,14 +189,16 @@ export function Certificates() {
                   </div>
 
                   <div className="mt-4 border-t border-[var(--border-card)] pt-3.5">
-                    <button
+                    <motion.button
                       type="button"
                       onClick={() => setActiveCertId(cert.id)}
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--border-control)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)] active:scale-[0.99]"
+                      whileHover={reduced ? undefined : { scale: 1.01 }}
+                      whileTap={reduced ? undefined : { scale: 0.97 }}
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--border-control)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
                     >
                       <PiEyeBold aria-hidden="true" className="h-4 w-4" />
                       <span>{dict.certificates.previewCta}</span>
-                    </button>
+                    </motion.button>
                   </div>
                 </motion.article>
               ))}

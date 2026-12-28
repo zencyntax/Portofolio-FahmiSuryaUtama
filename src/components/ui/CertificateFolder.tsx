@@ -1,8 +1,13 @@
 import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion } from 'motion/react';
 import { PiArrowUpRightBold, PiCertificateBold } from 'react-icons/pi';
 import type { Certificate } from '../../data/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useReducedMotionPref } from '../../hooks/useReducedMotionPref';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface CertificateFolderProps {
   items: Certificate[];
@@ -25,55 +30,52 @@ export function CertificateFolder({ items, onSelect }: CertificateFolderProps) {
   const { dict, l } = useLanguage();
   const reduced = useReducedMotionPref();
   const stageRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const featured = items.slice(0, 3);
 
   useEffect(() => {
     if (reduced) return;
+    const stage = stageRef.current;
+    if (!stage) return;
 
-    let current = 0;
-    let target = 0;
-    let rafId = 0;
+    const applyProgress = (progress: number) => {
+      const eased = progress * progress * (3 - 2 * progress);
+      const spreadScale = window.innerWidth < 640 ? 0.62 : 1;
 
-    const computeTarget = () => {
-      const el = stageRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const center = rect.top + rect.height / 2;
-      const dist = Math.abs(center - window.innerHeight * 0.52);
-      const raw = Math.max(0, Math.min(1, 1 - dist / (window.innerHeight * 0.62)));
-      target = raw * raw * (3 - 2 * raw);
-    };
-
-    const tick = () => {
-      computeTarget();
-      current += (target - current) * 0.12;
-      const isCompact = window.innerWidth < 640;
-      const spreadScale = isCompact ? 0.62 : 1;
-
-      cardRefs.current.forEach((btn, idx) => {
-        if (!btn) return;
+      slotRefs.current.forEach((slot, idx) => {
+        if (!slot) return;
         const c = CLOSED_POSES[idx] ?? CLOSED_POSES[1];
         const o = OPEN_POSES[idx] ?? OPEN_POSES[1];
-        const x = (c.x + (o.x - c.x) * current) * spreadScale;
-        const y = (c.y + (o.y - c.y) * current) * spreadScale;
-        const rot = c.rot + (o.rot - c.rot) * current;
-        btn.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+        const x = (c.x + (o.x - c.x) * eased) * spreadScale;
+        const y = (c.y + (o.y - c.y) * eased) * spreadScale;
+        const rot = c.rot + (o.rot - c.rot) * eased;
+        slot.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
       });
-
-      rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    applyProgress(0);
+
+    const trigger = ScrollTrigger.create({
+      trigger: stage,
+      start: 'top 90%',
+      end: 'center 52%',
+      scrub: 0.55,
+      onUpdate: (self) => applyProgress(self.progress),
+    });
+
+    return () => trigger.kill();
   }, [reduced]);
 
   if (featured.length < 3) return null;
 
   return (
-    <div
+    <motion.div
       ref={stageRef}
+      initial={reduced ? false : { opacity: 0, y: 24 }}
+      whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 26 }}
       className="mt-10 flex flex-col items-center rounded-3xl border border-[var(--border-card)] bg-[var(--bg-card)]/55 px-4 pt-14 pb-10 text-center sm:px-8 sm:pt-18 sm:pb-12"
     >
       <div className="group relative h-[250px] w-full max-w-[300px] sm:h-[320px] sm:max-w-[470px]">
@@ -91,13 +93,11 @@ export function CertificateFolder({ items, onSelect }: CertificateFolderProps) {
                 : 'right-2 top-8 z-10';
 
           return (
-            <button
+            <div
               key={cert.id}
               ref={(el) => {
-                cardRefs.current[idx] = el;
+                slotRefs.current[idx] = el;
               }}
-              type="button"
-              onClick={() => onSelect(cert.id)}
               style={
                 reduced
                   ? {
@@ -105,31 +105,40 @@ export function CertificateFolder({ items, onSelect }: CertificateFolderProps) {
                     }
                   : undefined
               }
-              className={`absolute ${posClass} flex h-[158px] w-[148px] flex-col justify-between rounded-2xl border border-[var(--border-control)] bg-[var(--bg-card)] p-3 text-left shadow-2xl transition-colors hover:border-[var(--accent)] sm:h-[206px] sm:w-[196px] sm:p-4`}
+              className={`absolute ${posClass} will-change-transform`}
             >
-              <div className="flex items-center justify-between gap-1">
-                <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)]">
-                  0{idx + 1}
-                </span>
-                <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                  {cert.year}
-                </span>
-              </div>
+              <motion.button
+                type="button"
+                onClick={() => onSelect(cert.id)}
+                whileHover={reduced ? undefined : { y: -8, scale: 1.03 }}
+                whileTap={reduced ? undefined : { scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                className="flex h-[158px] w-[148px] flex-col justify-between rounded-2xl border border-[var(--border-control)] bg-[var(--bg-card)] p-3 text-left shadow-2xl transition-colors hover:border-[var(--accent)] sm:h-[206px] sm:w-[196px] sm:p-4"
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-mono text-[10px] font-semibold text-[var(--accent-text)]">
+                    0{idx + 1}
+                  </span>
+                  <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                    {cert.year}
+                  </span>
+                </div>
 
-              <div className="my-auto">
-                <PiCertificateBold
-                  aria-hidden="true"
-                  className="h-5 w-5 text-[var(--accent-text)] sm:h-6 sm:w-6"
-                />
-                <p className="mt-1.5 line-clamp-3 text-xs font-bold leading-snug text-[var(--text-main)] sm:text-sm">
-                  {l(cert.title)}
-                </p>
-              </div>
+                <div className="my-auto">
+                  <PiCertificateBold
+                    aria-hidden="true"
+                    className="h-5 w-5 text-[var(--accent-text)] sm:h-6 sm:w-6"
+                  />
+                  <p className="mt-1.5 line-clamp-3 text-xs font-bold leading-snug text-[var(--text-main)] sm:text-sm">
+                    {l(cert.title)}
+                  </p>
+                </div>
 
-              <span className="truncate font-mono text-[9.5px] text-[var(--text-muted)]">
-                {l(cert.issuer)}
-              </span>
-            </button>
+                <span className="truncate font-mono text-[9.5px] text-[var(--text-muted)]">
+                  {l(cert.issuer)}
+                </span>
+              </motion.button>
+            </div>
           );
         })}
 
@@ -148,18 +157,21 @@ export function CertificateFolder({ items, onSelect }: CertificateFolderProps) {
           </p>
         </div>
 
-        <a
+        <motion.a
           href="#certificates-grid"
           aria-label={dict.certificates.folderJumpAria}
-          className="absolute right-6 bottom-3.5 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] shadow-lg transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-105 group-hover:rotate-45 sm:right-10 sm:bottom-4"
+          whileHover={reduced ? undefined : { scale: 1.1, rotate: 45 }}
+          whileTap={reduced ? undefined : { scale: 0.94 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 22 }}
+          className="absolute right-6 bottom-3.5 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] shadow-lg sm:right-10 sm:bottom-4"
         >
           <PiArrowUpRightBold aria-hidden="true" className="h-5 w-5" />
-        </a>
+        </motion.a>
       </div>
 
       <p className="mt-5 max-w-md text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
         {dict.certificates.folderSub}
       </p>
-    </div>
+    </motion.div>
   );
 }
