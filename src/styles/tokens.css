@@ -1,0 +1,62 @@
+:root,
+[data-theme='dark'] {
+  --bg-main: #0b0b0d;
+  --bg-card: #141418;
+  --bg-subtle: #1c1c22;
+  --glass-bg: rgba(20, 20, 24, 0.76);
+  --glass-modal: rgba(9, 9, 11, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --nav-island-bg: rgba(20, 20, 25, 0.76);
+  --nav-island-border: rgba(255, 255, 255, 0.11);
+  --nav-island-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 12px 30px -12px rgba(0, 0, 0, 0.55);
+  --macos-pill-bg: rgba(22, 22, 28, 0.88);
+  --macos-pill-border: rgba(255, 255, 255, 0.09);
+  --macos-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 14px 28px -12px rgba(0, 0, 0, 0.65);
+  --border-card: rgba(255, 255, 255, 0.11);
+  --border-control: #686874;
+  --text-main: #f4f4f6;
+  --text-muted: #a3a3a3;
+  --accent: #d92626;
+  --accent-dark: #991b1b;
+  --accent-text: #f05252;
+  --accent-tint: rgba(217, 38, 38, 0.14);
+  --on-accent: #ffffff;
+  --status-available: #22c55e;
+  --grid-line: rgba(255, 255, 255, 0.045);
+  --folio: #f4f4f6;
+  --portrait-shadow: drop-shadow(0 0 28px rgba(217, 38, 38, 0.26))
+    drop-shadow(0 22px 34px rgba(0, 0, 0, 0.72));
+}
+
+[data-theme='light'] {
+  --bg-main: #f6f6f4;
+  --bg-card: #ffffff;
+  --bg-subtle: #ecece8;
+  --glass-bg: rgba(246, 246, 244, 0.82);
+  --glass-modal: rgba(17, 17, 20, 0.56);
+  --glass-border: rgba(17, 17, 20, 0.1);
+  --nav-island-bg: rgba(255, 255, 255, 0.82);
+  --nav-island-border: rgba(17, 17, 20, 0.09);
+  --nav-island-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 12px 26px -14px rgba(17, 17, 20, 0.16);
+  --macos-pill-bg: rgba(255, 255, 255, 0.92);
+  --macos-pill-border: rgba(17, 17, 20, 0.09);
+  --macos-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 14px 28px -14px rgba(17, 17, 20, 0.18);
+  --border-card: rgba(17, 17, 20, 0.11);
+  --border-control: #767680;
+  --text-main: #111114;
+  --text-muted: #5c5c66;
+  --accent: #d92626;
+  --accent-dark: #991b1b;
+  --accent-text: #b91c1c;
+  --accent-tint: rgba(217, 38, 38, 0.1);
+  --on-accent: #ffffff;
+  --status-available: #15803d;
+  --grid-line: rgba(17, 17, 20, 0.055);
+  --folio: #111114;
+  --portrait-shadow: drop-shadow(0 0 24px rgba(217, 38, 38, 0.18))
+    drop-shadow(0 18px 28px rgba(17, 17, 20, 0.22));
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="Portofolio pribadi Fahmi Surya Utama, mahasiswa Informatika yang berfokus pada pengembangan aplikasi mobile Flutter dan pengolahan data Python & SQL."
+    />
+    <meta property="og:title" content="Fahmi Surya Utama | Mobile Developer & Data Enthusiast" />
+    <meta
+      property="og:description"
+      content="Portofolio proyek mobile Flutter, analisis data Python & SQL, sertifikasi, dan pengalaman."
+    />
+    <meta property="og:type" content="website" />
+    <title>Fahmi Surya Utama | Mobile Developer & Data Enthusiast</title>
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('portfolio_theme');
+          var theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          var savedLang = localStorage.getItem('portfolio_lang');
+          if (savedLang === 'id' || savedLang === 'en') {
+            document.documentElement.lang = savedLang;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
