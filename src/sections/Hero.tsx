@@ -2,11 +2,9 @@ import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import { motion } from 'motion/react';
 import {
-  PiArrowUpRightBold,
   PiCertificateBold,
   PiDownloadSimpleBold,
   PiFolderOpenBold,
-  PiMapPinBold,
 } from 'react-icons/pi';
 import { gsap } from '../lib/gsap';
 import { profile } from '../data/profile';
@@ -31,23 +29,13 @@ export function Hero() {
   const { dict, l } = useLanguage();
   const reduced = useReducedMotionPref();
   const sectionRef = useRef<HTMLElement>(null);
-  const wordParallaxRef = useRef<HTMLDivElement>(null);
   const portraitParallaxRef = useRef<HTMLDivElement>(null);
+  const wordParallaxRef = useRef<HTMLDivElement>(null);
 
   const projectCount = projects.length;
   const certCount = certificates.length;
   const hasSampleProjects = projects.some((p) => p.placeholder);
   const hasSampleCerts = certificates.some((c) => c.placeholder);
-
-  const socialEntries = (
-    [
-      { label: 'GITHUB', url: profile.socials.github },
-      { label: 'LINKEDIN', url: profile.socials.linkedin },
-      { label: 'INSTAGRAM', url: profile.socials.instagram },
-    ] as const
-  ).filter((item): item is { label: 'GITHUB' | 'LINKEDIN' | 'INSTAGRAM'; url: string } =>
-    Boolean(item.url && item.url.trim().length > 0),
-  );
 
   useGSAP(
     () => {
@@ -55,84 +43,85 @@ export function Hero() {
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
         tl.from('[data-hero-portrait]', {
-          y: 44,
+          y: 28,
+          scale: 0.96,
           opacity: 0,
-          duration: 0.82,
+          duration: 0.85,
+          clearProps: 'transform,opacity',
         })
           .from(
             '[data-hero-stagger]',
             {
-              y: 18,
+              y: 20,
               opacity: 0,
-              duration: 0.52,
-              stagger: 0.07,
+              stagger: 0.08,
+              duration: 0.65,
+              clearProps: 'transform,opacity',
             },
-            '-=0.52',
+            '-=0.55',
           )
           .from(
             '[data-hero-card]',
             {
-              y: 14,
+              y: 16,
               opacity: 0,
-              duration: 0.45,
-              stagger: 0.07,
+              stagger: 0.08,
+              duration: 0.55,
+              clearProps: 'transform,opacity',
             },
-            '-=0.36',
+            '-=0.45',
           );
 
-        const scrubTl = gsap.timeline({
+        gsap.to('[data-hero-word-stage]', {
+          yPercent: -16,
+          ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
             start: 'top top',
             end: 'bottom top',
-            scrub: 0.55,
+            scrub: 0.6,
           },
         });
-        scrubTl
-          .to(
-            '[data-hero-word-stage]',
-            { yPercent: -26, scale: 0.93, opacity: 0.2, ease: 'none' },
-            0,
-          )
-          .to('[data-hero-port]', { xPercent: -8, ease: 'none' }, 0)
-          .to('[data-hero-folio]', { xPercent: 8, ease: 'none' }, 0)
-          .to('[data-hero-portrait-stage]', { yPercent: 10, ease: 'none' }, 0);
       });
 
       mm.add('(prefers-reduced-motion: no-preference) and (pointer: fine)', () => {
-        const el = sectionRef.current;
-        const wordEl = wordParallaxRef.current;
+        const hero = sectionRef.current;
         const portraitEl = portraitParallaxRef.current;
-        if (!el || !wordEl || !portraitEl) return;
+        const wordEl = wordParallaxRef.current;
+        if (!hero || !portraitEl || !wordEl) return;
 
-        const wordX = gsap.quickTo(wordEl, 'x', { duration: 0.6, ease: 'power2.out' });
-        const wordY = gsap.quickTo(wordEl, 'y', { duration: 0.6, ease: 'power2.out' });
-        const portX = gsap.quickTo(portraitEl, 'x', { duration: 0.55, ease: 'power2.out' });
+        // Keep portrait grounded on Y so its bottom edge stays flush with the Hero floor.
+        const movePortraitX = gsap.quickTo(portraitEl, 'x', { duration: 0.55, ease: 'power3.out' });
+        const moveWordX = gsap.quickTo(wordEl, 'x', { duration: 0.7, ease: 'power3.out' });
+        const moveWordY = gsap.quickTo(wordEl, 'y', { duration: 0.7, ease: 'power3.out' });
 
-        // Portrait tracks mouse horizontally only so its lower edge stays grounded on the bottom bar.
-        const onMove = (event: MouseEvent) => {
-          const rect = el.getBoundingClientRect();
-          const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-          const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-          wordX(nx * -20);
-          wordY(ny * -10);
-          portX(nx * 14);
+        const onMove = (e: MouseEvent) => {
+          const rect = hero.getBoundingClientRect();
+          const rx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ry = (e.clientY - rect.top) / rect.height - 0.5;
+          movePortraitX(rx * 12);
+          moveWordX(rx * -20);
+          moveWordY(ry * -12);
         };
 
         const onLeave = () => {
-          wordX(0);
-          wordY(0);
-          portX(0);
+          movePortraitX(0);
+          moveWordX(0);
+          moveWordY(0);
         };
 
-        el.addEventListener('mousemove', onMove);
-        el.addEventListener('mouseleave', onLeave);
+        hero.addEventListener('mousemove', onMove);
+        hero.addEventListener('mouseleave', onLeave);
+
         return () => {
-          el.removeEventListener('mousemove', onMove);
-          el.removeEventListener('mouseleave', onLeave);
+          hero.removeEventListener('mousemove', onMove);
+          hero.removeEventListener('mouseleave', onLeave);
         };
       });
+
+      return () => mm.revert();
     },
     { scope: sectionRef },
   );
@@ -146,7 +135,7 @@ export function Hero() {
     <section
       id="home"
       ref={sectionRef}
-      className="hero-editorial-grid relative flex min-h-svh flex-col justify-between overflow-hidden pt-20"
+      className="hero-editorial-grid relative flex min-h-svh flex-col justify-end overflow-hidden pt-24 lg:pt-20"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div className="absolute top-[22%] left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-[var(--accent)] opacity-[0.17] blur-[120px]" />
@@ -159,63 +148,34 @@ export function Hero() {
           <span className="absolute top-20 right-4 font-mono text-xs text-[var(--text-muted)] opacity-30 sm:right-6">
             +
           </span>
-          <span className="absolute bottom-16 left-4 font-mono text-xs text-[var(--text-muted)] opacity-30 sm:left-6">
+          <span className="absolute bottom-10 left-4 font-mono text-xs text-[var(--text-muted)] opacity-30 sm:left-6">
             +
           </span>
-          <span className="absolute right-4 bottom-16 font-mono text-xs text-[var(--text-muted)] opacity-30 sm:right-6">
+          <span className="absolute right-4 bottom-10 font-mono text-xs text-[var(--text-muted)] opacity-30 sm:right-6">
             +
           </span>
         </div>
       </div>
 
-      <div
-        data-hero-word-stage
-        className="pointer-events-none absolute inset-x-0 top-[14%] z-[5] flex justify-center sm:top-[17%] lg:top-[35%] lg:-translate-y-1/2"
-      >
-        <div ref={wordParallaxRef}>
-          <SlotWordmark
-            primaryWord={dict.hero.wordmarkPrimary}
-            secondaryWord={dict.hero.wordmarkSecondary}
-            toggleAriaLabel={dict.hero.wordmarkToggleAria}
-          />
-        </div>
-      </div>
-
-      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-end overflow-hidden px-4 pt-6 pb-0 sm:px-6 lg:px-8">
-        <div className="grid w-full grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-12 sm:items-end">
-          <div
-            data-hero-portrait-stage
-            className="pointer-events-none order-1 flex items-end justify-center self-end pb-0 sm:order-2 sm:col-span-5 lg:order-2 lg:col-span-5"
-          >
-            <div ref={portraitParallaxRef} data-hero-portrait className="relative leading-none">
-              <img
-                src={profile.portraitSrc}
-                alt={dict.hero.portraitAlt}
-                width={profile.portraitWidth}
-                height={profile.portraitHeight}
-                fetchPriority="high"
-                decoding="async"
-                className="portrait-rim mx-auto block h-[270px] w-auto max-w-full align-bottom object-contain sm:h-[400px] lg:h-[min(66svh,545px)]"
-              />
-            </div>
-          </div>
-
-          <div className="pointer-events-auto relative order-2 pb-2 sm:order-1 sm:col-span-7 sm:pb-9 lg:order-1 lg:col-span-4 lg:pb-10">
+      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pt-2 pb-0 sm:px-6 lg:px-8">
+        <div className="relative flex w-full flex-1 flex-col justify-between gap-4 lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-6 lg:gap-y-0">
+          {/* Identity Block: centered above wordmark on mobile, bottom-left on desktop */}
+          <div className="pointer-events-auto relative z-20 order-1 flex flex-col items-center text-center lg:col-span-4 lg:items-start lg:pb-12 lg:text-left">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl bg-[var(--bg-main)]/80 blur-xl"
+              className="pointer-events-none absolute -inset-4 -z-10 hidden rounded-3xl bg-[var(--bg-main)]/80 blur-xl lg:block"
             />
 
             <p
               data-hero-stagger
-              className="font-script text-3xl font-bold text-[var(--accent-text)] sm:text-[2.25rem]"
+              className="font-script text-2xl font-bold text-[var(--accent-text)] sm:text-3xl lg:text-[2.25rem]"
             >
               {dict.hero.greeting}
             </p>
 
             <h1
               data-hero-stagger
-              className="mt-0.5 font-display text-[clamp(2.35rem,4.9vw,4.15rem)] leading-[0.94] uppercase tracking-tight text-[var(--text-main)]"
+              className="mt-0.5 font-display text-[clamp(2.35rem,9.2vw,3.3rem)] leading-[0.94] uppercase tracking-tight text-[var(--text-main)] lg:text-[clamp(2.35rem,4.9vw,4.15rem)]"
             >
               <span className="block">{profile.firstName}</span>
               <span className="block">
@@ -226,19 +186,40 @@ export function Hero() {
 
             <p
               data-hero-stagger
-              className="mt-2.5 text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--accent-text)]"
+              className="mt-2 text-[0.7rem] font-extrabold uppercase tracking-[0.12em] text-[var(--accent-text)] sm:text-xs"
             >
               {l(profile.role)}
             </p>
 
             <p
               data-hero-stagger
-              className="mt-2.5 max-w-[310px] text-[0.84375rem] leading-relaxed text-[var(--text-muted)]"
+              className="mt-2 max-w-[300px] text-xs leading-relaxed text-[var(--text-muted)] sm:text-[0.84375rem]"
             >
               {l(profile.bio)}
             </p>
 
-            <div data-hero-stagger className="mt-5 flex flex-wrap items-center gap-2.5">
+            {/* Mobile compact 5-icon tech pill */}
+            <div data-hero-stagger className="mt-4 flex justify-center lg:hidden">
+              <motion.a
+                href="#about"
+                whileTap={springTap}
+                aria-label={dict.hero.widgetDockAria}
+                className="macos-pill inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 py-1.5"
+              >
+                {HERO_DOCK_ICONS.map(({ key, label }) => (
+                  <span
+                    key={key}
+                    title={label}
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--bg-subtle)] text-[var(--text-main)]"
+                  >
+                    <TechIcon iconKey={key} className="h-3.5 w-3.5" />
+                  </span>
+                ))}
+              </motion.a>
+            </div>
+
+            {/* Desktop CTA row */}
+            <div data-hero-stagger className="mt-5 hidden flex-wrap items-center gap-2.5 lg:flex">
               <Magnetic>
                 <motion.a
                   href="#projects"
@@ -274,8 +255,96 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="pointer-events-auto order-3 flex flex-col gap-2 pb-6 sm:order-3 sm:col-span-12 sm:flex-row sm:flex-wrap sm:justify-end sm:pb-8 lg:order-3 lg:col-span-3 lg:ml-auto lg:w-full lg:max-w-[232px] lg:flex-col lg:pb-10">
-            <div data-hero-card className="sm:w-auto lg:w-full">
+          {/* Giant SlotWordmark + Portrait Stage grouped tightly at bottom on mobile */}
+          <div className="pointer-events-none order-2 mt-auto flex w-full flex-col items-center lg:contents">
+            <div
+              data-hero-word-stage
+              className="pointer-events-none relative z-[5] flex justify-center lg:absolute lg:inset-x-0 lg:top-[35%] lg:-translate-y-1/2"
+            >
+              <div ref={wordParallaxRef}>
+                <SlotWordmark
+                  primaryWord={dict.hero.wordmarkPrimary}
+                  secondaryWord={dict.hero.wordmarkSecondary}
+                  toggleAriaLabel={dict.hero.wordmarkToggleAria}
+                />
+              </div>
+            </div>
+
+            {/* Portrait Stage: grounded 0px flush to Hero floor on both mobile and desktop */}
+            <div
+              data-hero-portrait-stage
+              className="pointer-events-none relative z-10 -mt-5 flex w-full items-end justify-center self-end pb-0 sm:-mt-8 lg:order-2 lg:col-span-5 lg:mt-0"
+            >
+            {/* Mobile subtle side chips flanking shoulders on >= 370px */}
+            <a
+              href="#projects"
+              data-hero-card
+              className="macos-pill pointer-events-auto absolute top-[34%] left-1 z-20 hidden min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-[var(--text-main)] min-[370px]:inline-flex lg:hidden"
+            >
+              <PiFolderOpenBold aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+              <span>{formatTemplate(dict.hero.widgetProjects, { count: projectCount })}</span>
+            </a>
+
+            <a
+              href="#certificates"
+              data-hero-card
+              className="macos-pill pointer-events-auto absolute top-[48%] right-1 z-20 hidden min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-[var(--text-main)] min-[370px]:inline-flex lg:hidden"
+            >
+              <PiCertificateBold aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+              <span>{formatTemplate(dict.hero.widgetCerts, { count: certCount })}</span>
+            </a>
+
+            <div ref={portraitParallaxRef} data-hero-portrait className="relative leading-none">
+              <img
+                src={profile.portraitSrc}
+                alt={dict.hero.portraitAlt}
+                width={profile.portraitWidth}
+                height={profile.portraitHeight}
+                fetchPriority="high"
+                decoding="async"
+                className="portrait-rim mx-auto block h-[340px] w-auto max-w-full align-bottom object-contain sm:h-[420px] lg:h-[min(72svh,600px)]"
+              />
+            </div>
+
+            {/* Mobile floating glass action dock anchored cleanly at base of portrait */}
+            <div
+              data-hero-card
+              className="macos-pill pointer-events-auto absolute bottom-4 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full p-1 lg:hidden"
+            >
+              <motion.a
+                href="#projects"
+                whileTap={springTap}
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--accent)] px-5 py-2 text-xs font-bold whitespace-nowrap text-[var(--on-accent)]"
+              >
+                {dict.hero.ctaProjects}
+              </motion.a>
+              {profile.cvUrl ? (
+                <motion.a
+                  href={profile.cvUrl}
+                  download
+                  whileTap={springTap}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-[var(--text-main)]"
+                >
+                  <PiDownloadSimpleBold aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>{dict.hero.downloadCv}</span>
+                </motion.a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--text-muted)] opacity-85"
+                >
+                  <PiDownloadSimpleBold aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>{dict.hero.cvUnavailable}</span>
+                </button>
+              )}
+            </div>
+            </div>
+          </div>
+
+          {/* Desktop compact Apple-style pills bottom-right */}
+          <div className="pointer-events-auto relative z-20 order-4 hidden flex-col gap-2 pb-12 lg:order-3 lg:col-span-3 lg:ml-auto lg:flex lg:w-full lg:max-w-[232px]">
+            <div data-hero-card className="w-full">
               <motion.a
                 href="#projects"
                 whileHover={springHover}
@@ -304,7 +373,7 @@ export function Hero() {
               </motion.a>
             </div>
 
-            <div data-hero-card className="sm:w-auto lg:w-full">
+            <div data-hero-card className="w-full">
               <motion.a
                 href="#certificates"
                 whileHover={springHover}
@@ -333,7 +402,7 @@ export function Hero() {
               </motion.a>
             </div>
 
-            <div data-hero-card className="sm:w-auto lg:w-full">
+            <div data-hero-card className="w-full">
               <motion.a
                 href="#about"
                 whileHover={springHover}
@@ -353,56 +422,6 @@ export function Hero() {
               </motion.a>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div className="relative z-10 border-t border-[var(--border-card)] bg-[var(--bg-main)]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-2.5 text-xs sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-[var(--text-muted)] sm:justify-start">
-            <PiMapPinBold aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-            <span className="font-mono text-[0.6875rem] uppercase tracking-[0.1em]">
-              {l(profile.location)}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.1em]">
-              {profile.available && (
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-2 w-2 rounded-full bg-[var(--status-available)]"
-                />
-              )}
-              <span>
-                {profile.available ? dict.hero.availableText : dict.hero.unavailableText}
-              </span>
-            </span>
-          </div>
-
-          <a
-            href="#about"
-            className="inline-flex min-h-11 items-center gap-1.5 px-2 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)]"
-          >
-            <span>{dict.hero.scrollHint}</span>
-            <span aria-hidden="true" className="scroll-hint-arrow">
-              ↓
-            </span>
-          </a>
-
-          {socialEntries.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3">
-              {socialEntries.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 px-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] transition-colors hover:text-[var(--accent-text)]"
-                >
-                  <span>{s.label}</span>
-                  <PiArrowUpRightBold aria-hidden="true" className="h-3.5 w-3.5" />
-                </a>
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </section>

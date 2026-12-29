@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import type { IconType } from 'react-icons';
 import {
   PiArrowRightBold,
   PiArrowUpRightBold,
-  PiChartBarBold,
   PiCheckBold,
-  PiDeviceMobileBold,
-  PiGlobeBold,
 } from 'react-icons/pi';
 import { projects } from '../data/projects';
-import type { Project, ProjectCategory } from '../data/types';
+import type { Project } from '../data/types';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useReducedMotionPref } from '../hooks/useReducedMotionPref';
 import { HeadingReveal } from '../components/motion/HeadingReveal';
@@ -19,12 +15,6 @@ import { WordScrub } from '../components/motion/WordScrub';
 import { Modal } from '../components/ui/Modal';
 import { SampleBadge } from '../components/ui/SampleBadge';
 import { ProjectMockup } from '../components/ui/ProjectMockup';
-
-const CATEGORY_ICONS: Record<ProjectCategory, IconType> = {
-  mobile: PiDeviceMobileBold,
-  data: PiChartBarBold,
-  web: PiGlobeBold,
-};
 
 export function Projects() {
   const { dict, l } = useLanguage();
@@ -96,11 +86,10 @@ export function Projects() {
               <div className="sticky top-0 flex h-svh items-center overflow-hidden pt-16">
                 <div className="mx-auto grid w-full max-w-7xl grid-cols-12 items-center gap-10 px-8">
                   <div className="col-span-6">
-                    <div className="relative mx-auto h-[min(58vh,450px)] w-full max-w-[520px]">
+                    <div className="relative mx-auto h-[min(56vh,430px)] w-full max-w-[500px]">
                       {projects.map((project, idx) => {
                         const d = idx - scrollAct;
                         const ad = Math.abs(d);
-                        const Icon = CATEGORY_ICONS[project.category];
                         const translateY = d * 116;
                         const rotate = d * 2;
                         const scale = 1 - Math.min(ad, 1.4) * 0.16;
@@ -112,67 +101,50 @@ export function Projects() {
                           <article
                             key={project.slug}
                             aria-hidden={!isFront}
+                            onClick={isFront ? () => setSelected(project) : undefined}
                             style={{
                               transform: `translate3d(0, ${translateY.toFixed(2)}%, 0) rotate(${rotate.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
                               opacity: Number(opacity.toFixed(3)),
                               zIndex,
                               pointerEvents: isFront ? 'auto' : 'none',
                             }}
-                            className="absolute inset-0 flex flex-col overflow-hidden rounded-3xl border border-[var(--border-control)] bg-[var(--bg-card)] p-5 shadow-2xl will-change-[transform,opacity]"
+                            className="group absolute inset-0 flex cursor-pointer flex-col overflow-hidden rounded-[24px] border border-[var(--border-control)] bg-[var(--bg-card)] p-2.5 shadow-2xl transition-colors duration-200 hover:border-[var(--accent)] will-change-[transform,opacity] sm:p-3"
                           >
-                            <div className="flex shrink-0 items-center justify-between gap-2">
-                              <div className="inline-flex items-center gap-2">
-                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent-text)]">
-                                  <Icon aria-hidden="true" className="h-4 w-4" />
-                                </span>
-                                <span className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[var(--accent-text)]">
-                                  0{idx + 1} · {dict.projects.categories[project.category]}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center gap-2">
-                                <SampleBadge show={project.placeholder} />
-                                <span className="font-mono text-xs text-[var(--text-muted)]">
-                                  {project.year}
-                                </span>
+                            <div className="relative min-h-0 flex-1 overflow-hidden rounded-[18px]">
+                              {project.placeholder && (
+                                <div className="absolute top-2.5 right-2.5 z-10">
+                                  <SampleBadge show />
+                                </div>
+                              )}
+                              <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                                <ProjectMockup project={project} fill />
                               </div>
                             </div>
 
-                            <div className="my-3 min-h-0 flex-1 overflow-hidden">
-                              <ProjectMockup project={project} fill />
-                            </div>
-
-                            <div className="shrink-0 border-t border-[var(--border-card)] pt-3.5">
-                              <h3 className="line-clamp-1 text-base font-bold leading-snug text-[var(--text-main)]">
-                                {l(project.title)}
-                              </h3>
-                              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
-                                {l(project.summary)}
-                              </p>
-
-                              <div className="mt-3 flex items-center justify-between gap-3">
-                                <ul className="flex min-w-0 flex-wrap gap-1.5">
-                                  {project.tech.slice(0, 3).map((t) => (
-                                    <li
-                                      key={t}
-                                      className="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[0.6875rem] text-[var(--text-muted)]"
-                                    >
-                                      {t}
-                                    </li>
-                                  ))}
-                                </ul>
-
-                                <motion.button
-                                  type="button"
-                                  tabIndex={isFront ? 0 : -1}
-                                  onClick={() => setSelected(project)}
-                                  whileHover={{ scale: 1.04 }}
-                                  whileTap={{ scale: 0.96 }}
-                                  className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-dark)]"
-                                >
-                                  {dict.projects.openDetailCta}
-                                </motion.button>
+                            <div className="flex shrink-0 items-center justify-between gap-3 px-2 pt-3 pb-1.5">
+                              <div className="min-w-0">
+                                <p className="font-mono text-xs text-[var(--text-muted)]">
+                                  {dict.projects.categories[project.category]} · {project.year}
+                                </p>
+                                <h3 className="mt-0.5 line-clamp-1 text-base font-bold leading-snug text-[var(--text-main)] sm:text-lg">
+                                  {l(project.title)}
+                                </h3>
                               </div>
+
+                              <motion.button
+                                type="button"
+                                tabIndex={isFront ? 0 : -1}
+                                aria-label={`${dict.projects.openDetailCta}: ${l(project.title)}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelected(project);
+                                }}
+                                whileHover={{ scale: 1.08 }}
+                                whileTap={{ scale: 0.94 }}
+                                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--text-main)] text-[var(--bg-main)] transition-colors duration-200 group-hover:bg-[var(--accent)] group-hover:text-[var(--on-accent)]"
+                              >
+                                <PiArrowRightBold aria-hidden="true" className="h-4 w-4" />
+                              </motion.button>
                             </div>
                           </article>
                         );
@@ -273,74 +245,55 @@ export function Projects() {
                 reduced ? 'grid grid-cols-1 gap-6 sm:grid-cols-2' : 'space-y-6'
               }`}
             >
-              {projects.map((project, idx) => {
-                const Icon = CATEGORY_ICONS[project.category];
-                return (
-                  <motion.article
-                    key={project.slug}
-                    initial={reduced ? false : { opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ type: 'spring', stiffness: 280, damping: 26 }}
-                    style={reduced ? undefined : { top: `${78 + idx * 14}px` }}
-                    className={`${
-                      reduced ? '' : 'sticky'
-                    } flex flex-col justify-between overflow-hidden rounded-3xl border border-[var(--border-control)] bg-[var(--bg-card)] p-4 shadow-xl sm:p-6`}
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="inline-flex items-center gap-2">
-                          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent-text)]">
-                            <Icon aria-hidden="true" className="h-4 w-4" />
-                          </span>
-                          <span className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[var(--accent-text)]">
-                            0{idx + 1} · {dict.projects.categories[project.category]}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <SampleBadge show={project.placeholder} />
-                          <span className="font-mono text-xs text-[var(--text-muted)]">
-                            {project.year}
-                          </span>
-                        </div>
+              {projects.map((project, idx) => (
+                <motion.article
+                  key={project.slug}
+                  onClick={() => setSelected(project)}
+                  initial={reduced ? false : { opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+                  style={reduced ? undefined : { top: `${78 + idx * 14}px` }}
+                  className={`${
+                    reduced ? '' : 'sticky'
+                  } group flex cursor-pointer flex-col overflow-hidden rounded-[24px] border border-[var(--border-control)] bg-[var(--bg-card)] p-2.5 shadow-xl transition-colors hover:border-[var(--accent)] sm:p-3`}
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px]">
+                    {project.placeholder && (
+                      <div className="absolute top-2.5 right-2.5 z-10">
+                        <SampleBadge show />
                       </div>
+                    )}
+                    <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                      <ProjectMockup project={project} fill />
+                    </div>
+                  </div>
 
-                      <div className="mt-4">
-                        <ProjectMockup project={project} />
-                      </div>
-
-                      <h3 className="mt-4 text-lg font-bold leading-snug text-[var(--text-main)]">
+                  <div className="flex items-center justify-between gap-3 px-2 pt-3 pb-1.5">
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs text-[var(--text-muted)]">
+                        {dict.projects.categories[project.category]} · {project.year}
+                      </p>
+                      <h3 className="mt-0.5 line-clamp-1 text-base font-bold leading-snug text-[var(--text-main)] sm:text-lg">
                         {l(project.title)}
                       </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                        {l(project.summary)}
-                      </p>
                     </div>
 
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-card)] pt-4">
-                      <ul className="flex flex-wrap gap-1.5">
-                        {project.tech.slice(0, 3).map((item) => (
-                          <li
-                            key={item}
-                            className="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[0.6875rem] text-[var(--text-muted)]"
-                          >
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-
-                      <motion.button
-                        type="button"
-                        whileTap={reduced ? undefined : { scale: 0.96 }}
-                        onClick={() => setSelected(project)}
-                        className="inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-dark)]"
-                      >
-                        {dict.projects.openDetailCta}
-                      </motion.button>
-                    </div>
-                  </motion.article>
-                );
-              })}
+                    <motion.button
+                      type="button"
+                      aria-label={`${dict.projects.openDetailCta}: ${l(project.title)}`}
+                      whileTap={reduced ? undefined : { scale: 0.94 }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelected(project);
+                      }}
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--text-main)] text-[var(--bg-main)] transition-colors duration-200 group-hover:bg-[var(--accent)] group-hover:text-[var(--on-accent)]"
+                    >
+                      <PiArrowRightBold aria-hidden="true" className="h-4 w-4" />
+                    </motion.button>
+                  </div>
+                </motion.article>
+              ))}
             </div>
           </div>
         </>

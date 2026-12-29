@@ -79,9 +79,6 @@ export function MobileMenu({ isOpen, onClose, items, activeId }: MobileMenuProps
                       }`}
                     >
                       <span>{item.label}</span>
-                      <span className="font-mono text-xs text-[var(--text-muted)]">
-                        0{idx + 1}
-                      </span>
                     </a>
                   </motion.li>
                 );

@@ -21,21 +21,23 @@ export function WordScrub({ text, className = '' }: WordScrubProps) {
         gsap.fromTo(
           spans,
           {
-            opacity: 0.18,
-            y: 11,
-            filter: 'blur(6px)',
+            opacity: 0.15,
+            y: 10,
+            filter: 'blur(5px)',
           },
           {
             opacity: 1,
             y: 0,
             filter: 'blur(0px)',
-            stagger: 0.045,
+            duration: 0.45,
+            stagger: 0.025,
             ease: 'power2.out',
             scrollTrigger: {
               trigger: containerRef.current,
-              start: 'top 88%',
-              end: 'top 52%',
-              scrub: 0.45,
+              start: 'top 92%',
+              toggleActions: 'play none none reverse',
+              invalidateOnRefresh: true,
+              fastScrollEnd: true,
             },
           },
         );
@@ -47,14 +49,14 @@ export function WordScrub({ text, className = '' }: WordScrubProps) {
   return (
     <p ref={containerRef} className={className}>
       {words.map((word, idx) => (
-        <span key={`${word}-${idx}`} className="inline">
-          <span
-            data-scrub-word
-            className="inline-block will-change-[opacity,filter,transform]"
-          >
-            {word}
-          </span>
-          {idx < words.length - 1 ? ' ' : ''}
+        <span
+          key={`${word}-${idx}`}
+          data-scrub-word
+          className={`inline-block will-change-[opacity,filter,transform] ${
+            idx < words.length - 1 ? 'mr-[0.28em]' : ''
+          }`}
+        >
+          {word}
         </span>
       ))}
     </p>

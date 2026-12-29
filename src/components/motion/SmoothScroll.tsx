@@ -54,6 +54,16 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
+    let refreshTimer: number | undefined;
+    const scheduleRefresh = () => {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    };
+
+    const ro = new ResizeObserver(scheduleRefresh);
+    ro.observe(document.body);
+    window.addEventListener('resize', scheduleRefresh, { passive: true });
+
     const onAnchorClick = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -94,7 +104,12 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
 
     document.addEventListener('click', onAnchorClick);
-    return () => document.removeEventListener('click', onAnchorClick);
+    return () => {
+      window.clearTimeout(refreshTimer);
+      ro.disconnect();
+      window.removeEventListener('resize', scheduleRefresh);
+      document.removeEventListener('click', onAnchorClick);
+    };
   }, [reducedMotion]);
 
   return <>{children}</>;

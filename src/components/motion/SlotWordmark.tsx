@@ -94,7 +94,7 @@ export function SlotWordmark({
       onClick={handleToggle}
       aria-label={`${toggleAriaLabel}: ${words[mode]}`}
       data-cursor-big
-      className="pointer-events-auto relative block appearance-none border-0 bg-transparent p-0 font-display text-[clamp(2.75rem,18.2vw,17rem)] leading-[0.86] uppercase focus-visible:rounded-2xl"
+      className="pointer-events-auto relative block appearance-none border-0 bg-transparent p-0 font-display text-[clamp(3.35rem,20.5vw,17rem)] leading-[0.86] uppercase focus-visible:rounded-2xl"
     >
       {leavingMode !== null &&
         leavingMode !== mode &&

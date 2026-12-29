@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   PiArrowLeftBold,
   PiArrowRightBold,
   PiArrowUpRightBold,
-  PiEyeBold,
 } from 'react-icons/pi';
+import { gsap } from '../lib/gsap';
 import { certificates } from '../data/certificates';
 import type { CertificateCategory } from '../data/types';
 import { formatTemplate, useLanguage } from '../i18n/LanguageContext';
@@ -14,6 +15,7 @@ import { HeadingReveal } from '../components/motion/HeadingReveal';
 import { WordScrub } from '../components/motion/WordScrub';
 import { FilterPills, type FilterOption } from '../components/ui/FilterPills';
 import { CertPreview } from '../components/ui/CertPreview';
+import { CertificateCard } from '../components/ui/CertificateCard';
 import { CertificateFolder } from '../components/ui/CertificateFolder';
 import { Modal } from '../components/ui/Modal';
 import { SampleBadge } from '../components/ui/SampleBadge';
@@ -23,6 +25,7 @@ type FilterValue = 'all' | CertificateCategory;
 export function Certificates() {
   const { dict, l } = useLanguage();
   const reduced = useReducedMotionPref();
+  const gridWrapRef = useRef<HTMLDivElement>(null);
   const [activeFilter, setActiveFilter] = useState<FilterValue>('all');
   const [activeCertId, setActiveCertId] = useState<string | null>(null);
 
@@ -81,6 +84,62 @@ export function Certificates() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  useGSAP(
+    () => {
+      if (reduced || filtered.length === 0) return;
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const slots = gridWrapRef.current?.querySelectorAll<HTMLElement>('[data-cert-slot]');
+        if (!slots || slots.length === 0) return;
+
+        gsap.fromTo(
+          slots,
+          { y: 44, opacity: 0, scale: 0.94 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.62,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: gridWrapRef.current,
+              start: 'top 86%',
+              toggleActions: 'play none none reverse',
+              invalidateOnRefresh: true,
+              fastScrollEnd: true,
+            },
+          },
+        );
+      });
+
+      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', () => {
+        const centerSlots = gridWrapRef.current?.querySelectorAll<HTMLElement>('[data-cert-center="true"]');
+        if (!centerSlots || centerSlots.length === 0) return;
+
+        gsap.fromTo(
+          centerSlots,
+          { y: 16 },
+          {
+            y: -16,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: gridWrapRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.6,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: gridWrapRef, dependencies: [reduced, activeFilter, filtered.length] },
+  );
+
   const activeCategoryLabel =
     activeFilter === 'all'
       ? dict.certificates.filters.all
@@ -107,7 +166,7 @@ export function Certificates() {
 
         <CertificateFolder items={certificates} onSelect={openFromFolder} />
 
-        <div id="certificates-grid" className="mt-12 scroll-mt-24">
+        <div id="certificates-grid" className="mx-auto mt-12 max-w-5xl scroll-mt-24">
           <FilterPills
             options={filterOptions}
             active={activeFilter}
@@ -117,94 +176,55 @@ export function Certificates() {
             }}
             ariaLabel={dict.certificates.filterGroupAria}
           />
-        </div>
 
-        {filtered.length === 0 ? (
-          <div
-            role="status"
-            className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-6 sm:flex-row sm:items-center sm:p-8"
-          >
-            <p className="text-sm text-[var(--text-muted)]">
-              {formatTemplate(dict.certificates.emptyFiltered, {
-                category: activeCategoryLabel,
-              })}
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveFilter('all')}
-              className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-control)] bg-[var(--bg-subtle)] px-5 py-2 text-sm font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+          {filtered.length === 0 ? (
+            <div
+              role="status"
+              className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-6 sm:flex-row sm:items-center sm:p-8"
             >
-              {dict.certificates.resetFilter}
-            </button>
-          </div>
-        ) : (
-          <motion.div
-            layout={!reduced}
-            className="relative mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            <AnimatePresence mode="popLayout">
-              {filtered.map((cert, idx) => (
-                <motion.article
-                  key={cert.id}
-                  layout={!reduced}
-                  initial={reduced ? false : { opacity: 0, y: 16, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
-                  whileHover={
-                    reduced
-                      ? undefined
-                      : {
-                          y: -6,
-                          scale: 1.01,
-                          transition: { type: 'spring', stiffness: 360, damping: 24 },
-                        }
-                  }
-                  transition={{
-                    type: 'spring',
-                    stiffness: 300,
-                    damping: 26,
-                    delay: Math.min(idx * 0.03, 0.15),
-                  }}
-                  className="group flex flex-col justify-between rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 transition-colors duration-200 hover:border-[var(--accent)] sm:p-5"
-                >
-                  <div>
-                    <CertPreview
-                      image={cert.image}
-                      title={l(cert.title)}
-                      issuer={l(cert.issuer)}
-                      year={cert.year}
-                    />
-
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent-text)]">
-                        {dict.certificates.filters[cert.category]} · {cert.year}
-                      </span>
-                      <SampleBadge show={cert.placeholder} />
-                    </div>
-
-                    <h3 className="mt-2 text-base font-bold leading-snug text-[var(--text-main)]">
-                      {l(cert.title)}
-                    </h3>
-                    <p className="mt-1 text-xs text-[var(--text-muted)]">{l(cert.issuer)}</p>
-                  </div>
-
-                  <div className="mt-4 border-t border-[var(--border-card)] pt-3.5">
-                    <motion.button
-                      type="button"
-                      onClick={() => setActiveCertId(cert.id)}
-                      whileHover={reduced ? undefined : { scale: 1.01 }}
-                      whileTap={reduced ? undefined : { scale: 0.97 }}
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--border-control)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+              <p className="text-sm text-[var(--text-muted)]">
+                {formatTemplate(dict.certificates.emptyFiltered, {
+                  category: activeCategoryLabel,
+                })}
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveFilter('all')}
+                className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-control)] bg-[var(--bg-subtle)] px-5 py-2 text-sm font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]"
+              >
+                {dict.certificates.resetFilter}
+              </button>
+            </div>
+          ) : (
+            <div ref={gridWrapRef} className="relative mt-7">
+              <motion.div
+                layout={!reduced}
+                className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
+              >
+                <AnimatePresence mode="popLayout">
+                  {filtered.map((cert, idx) => (
+                    <motion.div
+                      key={cert.id}
+                      layout={!reduced}
+                      initial={reduced ? false : { opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+                      transition={{ duration: 0.24 }}
                     >
-                      <PiEyeBold aria-hidden="true" className="h-4 w-4" />
-                      <span>{dict.certificates.previewCta}</span>
-                    </motion.button>
-                  </div>
-                </motion.article>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        )}
+                      <div
+                        data-cert-slot
+                        data-cert-center={idx % 3 === 1 ? 'true' : undefined}
+                        className="h-full will-change-transform"
+                      >
+                        <CertificateCard cert={cert} onOpen={setActiveCertId} />
+                      </div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            </div>
+          )}
+        </div>
       </div>
 
       <Modal
