@@ -640,7 +640,7 @@ export function Experience() {
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 18 }}
           whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ type: 'spring', stiffness: 280, damping: 24 }}
           className="mt-6 flex items-center gap-3"
         >
@@ -669,7 +669,7 @@ export function Experience() {
               key={`${activeIdx}-${item.label}`}
               initial={reduced ? false : { opacity: 0, y: 20 }}
               whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: false, amount: 0.16 }}
               transition={{ type: 'spring', stiffness: 300, damping: 26, delay: idx * 0.05 }}
               className={`relative rounded-2xl border bg-[var(--bg-card)] p-4 ${
                 item.highlight ? 'border-[var(--accent)]' : 'border-[var(--border-card)]'

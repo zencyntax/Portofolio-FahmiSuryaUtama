@@ -84,9 +84,10 @@ export const enDict: Dictionary = {
     folderJumpAria: 'Scroll to full certificate grid',
     filters: {
       all: 'All',
+      ai: 'AI & GenAI',
+      cloud: 'Cloud',
       mobile: 'Mobile',
       data: 'Data',
-      cloud: 'Cloud',
       web: 'Web',
     },
     filterGroupAria: 'Filter certificates by category',

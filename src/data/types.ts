@@ -78,12 +78,13 @@ export interface Project extends SampleFlag {
   highlights: L10n[];
   category: ProjectCategory;
   tech: string[];
+  image?: string;
   repoUrl?: string;
   demoUrl?: string;
   year: number;
 }
 
-export type CertificateCategory = 'mobile' | 'data' | 'cloud' | 'web';
+export type CertificateCategory = 'ai' | 'cloud' | 'mobile' | 'data' | 'web';
 
 export interface Certificate extends SampleFlag {
   id: string;

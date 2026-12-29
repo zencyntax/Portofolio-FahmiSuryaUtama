@@ -34,7 +34,7 @@ export function WordScrub({ text, className = '' }: WordScrubProps) {
             ease: 'power2.out',
             scrollTrigger: {
               trigger: containerRef.current,
-              start: 'top 92%',
+              start: 'top 86%',
               toggleActions: 'play none none reverse',
               invalidateOnRefresh: true,
               fastScrollEnd: true,

@@ -129,12 +129,21 @@ export function About() {
 
                 <div className="mt-4 space-y-3">
                   {profile.aboutBody.map((paragraph, idx) => (
-                    <p
+                    <motion.p
                       key={idx}
+                      initial={reduced ? false : { opacity: 0, y: 16 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: false, amount: 0.2 }}
+                      transition={{
+                        type: 'spring',
+                        stiffness: 300,
+                        damping: 26,
+                        delay: reduced ? 0 : idx * 0.06,
+                      }}
                       className="text-sm leading-relaxed text-[var(--text-muted)]"
                     >
                       {l(paragraph)}
-                    </p>
+                    </motion.p>
                   ))}
 
                   <ul className="space-y-2.5 pt-2">
@@ -143,7 +152,7 @@ export function About() {
                         key={group.id}
                         initial={reduced ? false : { opacity: 0, y: 18 }}
                         whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.25 }}
+                        viewport={{ once: false, amount: 0.2 }}
                         transition={{
                           type: 'spring',
                           stiffness: 320,

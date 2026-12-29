@@ -35,6 +35,7 @@ export function Contact() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [gotcha, setGotcha] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'unconfigured' | 'error'>('idle');
   const [copied, setCopied] = useState(false);
@@ -83,6 +84,7 @@ export function Contact() {
       name: name.trim(),
       email: email.trim(),
       message: message.trim(),
+      _gotcha: gotcha,
     });
 
     if (result.status === 'sent') {
@@ -90,6 +92,7 @@ export function Contact() {
       setName('');
       setEmail('');
       setMessage('');
+      setGotcha('');
       pushToast('success', dict.contact.toastSuccess);
     } else if (result.status === 'unconfigured') {
       setStatus('unconfigured');
@@ -129,7 +132,7 @@ export function Contact() {
             <motion.div
               initial={reduced ? false : { opacity: 0, y: 12 }}
               whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
+              viewport={{ once: false, amount: 0.25 }}
               transition={{ type: 'spring', stiffness: 300, damping: 26 }}
               className="mb-5 inline-flex items-center gap-3 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] py-1.5 pr-4 pl-1.5"
             >
@@ -171,7 +174,7 @@ export function Contact() {
               <motion.div
                 initial={reduced ? false : { opacity: 0, y: 16 }}
                 whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: false, amount: 0.16 }}
                 whileHover={reduced ? undefined : { y: -2 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 26 }}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 transition-colors hover:border-[var(--border-control)]"
@@ -224,7 +227,7 @@ export function Contact() {
                   rel="noopener noreferrer"
                   initial={reduced ? false : { opacity: 0, y: 14 }}
                   whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={{ once: false, amount: 0.16 }}
                   whileHover={reduced ? undefined : { y: -3, x: 2 }}
                   whileTap={reduced ? undefined : { scale: 0.98 }}
                   transition={{
@@ -248,7 +251,7 @@ export function Contact() {
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 22 }}
             whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: false, amount: 0.16 }}
             transition={{ type: 'spring', stiffness: 260, damping: 26, delay: 0.06 }}
             className="lg:col-span-7"
           >
@@ -258,6 +261,16 @@ export function Contact() {
               </h3>
 
               <form noValidate onSubmit={handleSubmit} className="mt-5 space-y-4">
+                <input
+                  type="text"
+                  name="_gotcha"
+                  value={gotcha}
+                  onChange={(e) => setGotcha(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div>
                   <label
                     htmlFor="contact-name"

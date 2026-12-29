@@ -88,12 +88,38 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         window.dispatchEvent(new CustomEvent(NAV_JUMP_EVENT, { detail: id }));
       }
 
-      // Land exactly on the section's top edge so the previous section's tail never shows.
-      const targetTop = dest.getBoundingClientRect().top + window.scrollY;
-      if (activeLenis) {
-        activeLenis.scrollTo(targetTop, { duration: 1.1 });
+      // Land on the section's top edge. For long jumps across sticky tracks, skip past
+      // intermediate sticky stages first, then glide smoothly over the final 260px.
+      const currentY = window.scrollY;
+      const targetTop = Math.max(0, dest.getBoundingClientRect().top + currentY);
+      const dist = Math.abs(targetTop - currentY);
+      const isLongJump = dist > window.innerHeight * 1.5;
+
+      if (reducedMotion) {
+        window.scrollTo({ top: targetTop, behavior: 'auto' });
+      } else if (isLongJump) {
+        const direction = targetTop > currentY ? 1 : -1;
+        const approachY = Math.max(0, targetTop - direction * 260);
+        if (activeLenis) {
+          activeLenis.scrollTo(approachY, { immediate: true, force: true });
+          window.setTimeout(() => {
+            activeLenis?.scrollTo(targetTop, {
+              duration: 0.52,
+              force: true,
+              lock: true,
+              easing: (t: number) => 1 - Math.pow(1 - t, 3),
+            });
+          }, 16);
+        } else {
+          window.scrollTo({ top: approachY, behavior: 'auto' });
+          window.setTimeout(() => {
+            window.scrollTo({ top: targetTop, behavior: 'smooth' });
+          }, 16);
+        }
+      } else if (activeLenis) {
+        activeLenis.scrollTo(targetTop, { duration: 0.85, force: true });
       } else {
-        window.scrollTo({ top: targetTop, behavior: reducedMotion ? 'auto' : 'smooth' });
+        window.scrollTo({ top: targetTop, behavior: 'smooth' });
       }
       history.pushState(null, '', hash);
 

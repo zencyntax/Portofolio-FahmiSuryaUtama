@@ -27,7 +27,7 @@ export function HeadingReveal({ line1, line2, id }: HeadingRevealProps) {
             ease: 'power3.out',
             scrollTrigger: {
               trigger: rootRef.current,
-              start: 'top 92%',
+              start: 'top 86%',
               toggleActions: 'play none none reverse',
               invalidateOnRefresh: true,
               fastScrollEnd: true,

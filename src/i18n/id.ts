@@ -82,9 +82,10 @@ export const idDict = {
     folderJumpAria: 'Gulir ke daftar lengkap sertifikat',
     filters: {
       all: 'Semua',
+      ai: 'AI & GenAI',
+      cloud: 'Cloud',
       mobile: 'Mobile',
       data: 'Data',
-      cloud: 'Cloud',
       web: 'Web',
     },
     filterGroupAria: 'Filter kategori sertifikat',

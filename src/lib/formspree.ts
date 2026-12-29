@@ -2,6 +2,7 @@ export interface ContactPayload {
   name: string;
   email: string;
   message: string;
+  _gotcha?: string;
 }
 
 export type SubmitResult =
@@ -10,6 +11,11 @@ export type SubmitResult =
   | { status: 'error' };
 
 export async function submitContactForm(payload: ContactPayload): Promise<SubmitResult> {
+  // Silently succeed if a bot filled the hidden honeypot field.
+  if (payload._gotcha && payload._gotcha.trim().length > 0) {
+    return { status: 'sent' };
+  }
+
   const formId = (import.meta.env.VITE_FORMSPREE_ID as string | undefined)?.trim();
   if (!formId) {
     return { status: 'unconfigured' };
@@ -22,7 +28,11 @@ export async function submitContactForm(payload: ContactPayload): Promise<Submit
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        name: payload.name,
+        email: payload.email,
+        message: payload.message,
+      }),
     });
 
     if (res.ok) {

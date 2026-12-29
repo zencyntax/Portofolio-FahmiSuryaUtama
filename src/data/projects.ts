@@ -2,131 +2,103 @@ import type { Project } from './types';
 
 export const projects: Project[] = [
   {
-    slug: 'catatan-keuangan-mahasiswa',
-    placeholder: true,
+    slug: 'siaga-gunung',
+    placeholder: false,
+    title: {
+      id: 'Siaga Gunung: Info Aktivitas & Mitigasi Gunung Api',
+      en: 'Siaga Gunung: Volcano Activity & Preparedness App',
+    },
+    summary: {
+      id: 'Aplikasi Flutter lintas platform (Android & Web) dan backend FastAPI untuk memantau aktivitas 69+ gunung api Indonesia beserta peta topografi 3D dan edukasi mitigasi.',
+      en: 'Cross-platform Flutter app (Android & Web) with a FastAPI backend tracking 69+ Indonesian volcanoes, 3D relief maps, and disaster preparedness guides.',
+    },
+    description: {
+      id: 'Menghadirkan informasi status gunung api dari MAGMA Indonesia (PVMBG) secara real-time, dilengkapi peta interaktif zona bahaya KRB I-III, visualisasi topografi 3D langsung di perangkat, deteksi gunung terdekat via GPS, serta checklist Tas Siaga Bencana 72 jam.',
+      en: 'Delivers real-time volcano status updates from MAGMA Indonesia (PVMBG), interactive KRB I-III hazard zone maps, on-device 3D terrain relief rendering, GPS nearest-volcano detection, and a 72-hour emergency bag checklist.',
+    },
+    highlights: [
+      {
+        id: 'Pemantauan status 69+ gunung api Indonesia real-time dengan filter wilayah, pencarian cepat, dan favorit lokal.',
+        en: 'Real-time monitoring of 69+ Indonesian volcanoes with regional filters, instant search, and local favorites.',
+      },
+      {
+        id: 'Peta OpenStreetMap interaktif + topografi 3D on-device (Canvas.drawVertices + AWS Terrain Tiles) lengkap dengan overlay zona KRB.',
+        en: 'Interactive OpenStreetMap and on-device 3D relief terrain (Canvas.drawVertices + AWS Terrain Tiles) with KRB hazard zone overlays.',
+      },
+      {
+        id: 'Backend FastAPI + BeautifulSoup4 dengan caching, proteksi anomali data, serta modul edukasi mitigasi BNPB/PVMBG.',
+        en: 'FastAPI + BeautifulSoup4 backend with caching, anomaly protection, and BNPB/PVMBG disaster mitigation modules.',
+      },
+    ],
     category: 'mobile',
+    tech: ['Flutter', 'Dart', 'Riverpod', 'FastAPI', 'Python'],
+    demoUrl: 'https://siaga-gunung.netlify.app/',
+    repoUrl: 'https://github.com/yusqohid/siaga-gunung',
     year: 2026,
+  },
+  {
+    slug: 'nagari-sinyamu',
+    placeholder: false,
     title: {
-      id: 'Aplikasi pencatat pengeluaran harian mahasiswa',
-      en: 'Student daily expense tracker app',
+      id: 'Website Resmi Nagari Sinyamu',
+      en: 'Nagari Sinyamu Official Portal',
     },
     summary: {
-      id: 'Aplikasi Flutter offline-first untuk mencatat transaksi harian dan memantau batas anggaran bulanan.',
-      en: 'Offline-first Flutter app for logging daily spending and watching monthly budget limits.',
+      id: 'Portal web resmi Nagari Sinyamu, Kab. Sijunjung sebagai pusat informasi pemerintahan, publikasi berita, agenda kegiatan, layanan pengaduan, dan promosi UMKM lokal.',
+      en: 'Official web portal for Nagari Sinyamu, Sijunjung Regency, serving as a hub for governance info, news, events, citizen reports, and local UMKM promotion.',
     },
     description: {
-      id: 'Dirancang untuk membantu mahasiswa mencatat pemasukan dan pengeluaran tanpa bergantung pada koneksi internet. Data disimpan lokal menggunakan SQLite dengan ringkasan grafik kategori mingguan dan ekspor laporan CSV.',
-      en: 'Built to help students record income and expenses without needing an internet connection. Transactions live locally in SQLite with weekly category charts and CSV report export.',
+      id: 'Dibangun untuk memudahkan warga dan pengunjung mengakses profil nagari, struktur pemerintahan, katalog produk UMKM lokal beserta halaman detailnya, pengumuman agenda, serta saluran pengaduan masyarakat dalam satu antarmuka web responsif.',
+      en: 'Built to help residents and visitors access nagari profiles, governance structure, a local UMKM catalog with detail pages, community events, and citizen reporting in one responsive web portal.',
     },
     highlights: [
       {
-        id: 'Penyimpanan lokal SQLite dengan pencarian transaksi instan',
-        en: 'Local SQLite storage with instant transaction filtering',
+        id: 'Halaman profil nagari, sambutan Wali Nagari, struktur pemerintahan, dan ringkasan statistik nagari.',
+        en: 'Nagari profile pages, Wali Nagari welcome section, governance directory, and nagari overview statistics.',
       },
       {
-        id: 'Pengingat batas anggaran per kategori pengeluaran',
-        en: 'Per-category budget threshold alerts',
+        id: 'Katalog promosi UMKM unggulan nagari beserta detail produk, publikasi berita, agenda, dan formulir pengaduan.',
+        en: 'Featured local UMKM directory with product detail pages, news publication, event schedule, and citizen feedback page.',
       },
       {
-        id: 'Ekspor rekap bulanan ke berkas CSV',
-        en: 'Monthly summary export to CSV files',
+        id: 'Dibangun dengan Laravel, Vite, Bootstrap 5, dan animasi AOS yang responsif di desktop maupun ponsel.',
+        en: 'Built with Laravel, Vite, Bootstrap 5, and AOS scroll animations across desktop and mobile viewports.',
       },
     ],
-    tech: ['Flutter', 'Dart', 'SQLite', 'Provider'],
-  },
-  {
-    slug: 'analisis-ketepatan-pengiriman',
-    placeholder: true,
-    category: 'data',
-    year: 2026,
-    title: {
-      id: 'Analisis pola keterlambatan pengiriman paket',
-      en: 'Parcel delivery delay pattern analysis',
-    },
-    summary: {
-      id: 'Eksplorasi dataset logistik publik menggunakan Python dan SQL untuk memetakan jalur yang rawan terlambat.',
-      en: 'Exploratory analysis on a public logistics dataset using Python and SQL to identify delay-prone routes.',
-    },
-    description: {
-      id: 'Mengolah dataset riwayat pengiriman publik untuk mencari hubungan antara jarak rute, cuaca ekstrem, dan waktu pemrosesan gudang terhadap keterlambatan paket.',
-      en: 'Processed public shipment records to examine how route distance, heavy rain, and warehouse handling time correlate with late deliveries.',
-    },
-    highlights: [
-      {
-        id: 'Pembersihan nilai kosong dan normalisasi zona waktu dengan Pandas',
-        en: 'Missing-value cleanup and timezone normalization in Pandas',
-      },
-      {
-        id: 'Kueri agregasi SQL untuk menghitung median durasi tiap koridor',
-        en: 'SQL aggregation queries for median transit duration per corridor',
-      },
-      {
-        id: 'Notebook visualisasi perbandingan performa antar wilayah',
-        en: 'Visual notebook comparing regional transit consistency',
-      },
-    ],
-    tech: ['Python', 'Pandas', 'SQL', 'Matplotlib'],
-  },
-  {
-    slug: 'agenda-kuliah-dan-tugas',
-    placeholder: true,
-    category: 'mobile',
-    year: 2025,
-    title: {
-      id: 'Aplikasi jadwal kuliah dan pengingat tenggat tugas',
-      en: 'Class schedule and assignment deadline planner',
-    },
-    summary: {
-      id: 'Aplikasi mobile dengan notifikasi lokal dan sinkronisasi kelompok belajar berbasis Firebase.',
-      en: 'Mobile planner with local notifications and Firebase-synced study group tasks.',
-    },
-    description: {
-      id: 'Memudahkan mahasiswa mengatur jadwal kelas mingguan sekaligus membagi daftar tugas kelompok secara real-time. Dilengkapi pengingat otomatis sebelum tenggat pengumpulan.',
-      en: 'Helps students organize weekly lecture slots while sharing group assignment checklists in real time, complete with automated reminders ahead of submission deadlines.',
-    },
-    highlights: [
-      {
-        id: 'Sinkronisasi daftar tugas kelompok melalui Cloud Firestore',
-        en: 'Real-time group task checklists backed by Cloud Firestore',
-      },
-      {
-        id: 'Notifikasi lokal terjadwal sebelum tenggat pengumpulan',
-        en: 'Scheduled local reminders ahead of submission deadlines',
-      },
-      {
-        id: 'Mode gelap dan terang mengikuti preferensi perangkat',
-        en: 'Dark and light appearance synced with device preferences',
-      },
-    ],
-    tech: ['Flutter', 'Dart', 'Firebase', 'Local Notifications'],
-  },
-  {
-    slug: 'visualisasi-cuaca-sumbar',
-    placeholder: true,
     category: 'web',
-    year: 2025,
+    tech: ['Laravel', 'Bootstrap 5', 'Vite', 'AOS'],
+    image: '/images/projects/nagari-sinyamu.png',
+    demoUrl: 'https://nagarisinyamu.com/',
+    year: 2026,
+  },
+  {
+    slug: 'velong',
+    placeholder: false,
     title: {
-      id: 'Dasbor tren curah hujan dan suhu harian Sumatera Barat',
-      en: 'West Sumatra daily rainfall and temperature dashboard',
+      id: 'Velong: Pelacak Olahraga & Hidrasi Harian',
+      en: 'Velong: Daily Exercise & Hydration Tracker',
     },
     summary: {
-      id: 'Aplikasi web interaktif untuk membandingkan histori curah hujan antar kota dan kabupaten.',
-      en: 'Interactive web dashboard comparing historical rainfall across cities and regencies.',
+      id: 'Aplikasi mobile lintas platform berbasis Flutter dan Supabase untuk mencatat rutinitas olahraga serta memantau target asupan air harian.',
+      en: 'Cross-platform Flutter and Supabase mobile app for logging daily workouts and tracking hydration goals.',
     },
     description: {
-      id: 'Menyajikan data observasi cuaca terbuka dalam bentuk grafik rentang waktu yang mudah difilter per bulan dan lokasi stasiun pengamatan.',
-      en: 'Presents open weather observation records as filterable time-series charts organized by month and observation station.',
+      id: 'Dirancang untuk membantu pengguna membangun kebiasaan aktif dan menjaga asupan cairan setiap hari melalui pencatatan sesi olahraga dan progres hidrasi yang tersinkronisasi dengan skema database Supabase.',
+      en: 'Designed to help users build consistent movement habits and stay hydrated daily through structured workout logs and hydration progress backed by a Supabase schema.',
     },
     highlights: [
       {
-        id: 'Filter rentang tanggal dan perbandingan dua kota sekaligus',
-        en: 'Date-range filtering with side-by-side two-city comparison',
+        id: 'Antarmuka mobile Flutter lintas platform untuk pencatatan aktivitas olahraga dan target hidrasi harian.',
+        en: 'Cross-platform Flutter mobile interface for logging daily exercise sessions and hydration targets.',
       },
       {
-        id: 'Ringkasan hari hujan ekstrem per musim',
-        en: 'Seasonal summary of heavy-rainfall days',
+        id: 'Struktur skema database Supabase (PostgreSQL) untuk menyimpan riwayat aktivitas dan progres pengguna.',
+        en: 'Structured Supabase (PostgreSQL) database schema for persisting user activity logs and daily progress.',
       },
     ],
-    tech: ['React', 'TypeScript', 'Tailwind CSS', 'REST API'],
+    category: 'mobile',
+    tech: ['Flutter', 'Dart', 'Supabase', 'SQL'],
+    repoUrl: 'https://github.com/zencyntax/Velong',
+    year: 2026,
   },
 ];

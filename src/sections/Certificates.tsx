@@ -31,9 +31,10 @@ export function Certificates() {
 
   const filterOptions: FilterOption<FilterValue>[] = [
     { value: 'all', label: dict.certificates.filters.all },
+    { value: 'ai', label: dict.certificates.filters.ai },
+    { value: 'cloud', label: dict.certificates.filters.cloud },
     { value: 'mobile', label: dict.certificates.filters.mobile },
     { value: 'data', label: dict.certificates.filters.data },
-    { value: 'cloud', label: dict.certificates.filters.cloud },
     { value: 'web', label: dict.certificates.filters.web },
   ];
 

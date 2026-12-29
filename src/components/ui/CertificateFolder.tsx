@@ -74,7 +74,7 @@ export function CertificateFolder({ items, onSelect }: CertificateFolderProps) {
       ref={stageRef}
       initial={reduced ? false : { opacity: 0, y: 24 }}
       whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: false, amount: 0.16 }}
       transition={{ type: 'spring', stiffness: 260, damping: 26 }}
       className="mt-10 flex flex-col items-center rounded-3xl border border-[var(--border-card)] bg-[var(--bg-card)]/55 px-4 pt-14 pb-10 text-center sm:px-8 sm:pt-18 sm:pb-12"
     >

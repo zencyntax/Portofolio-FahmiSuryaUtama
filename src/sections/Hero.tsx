@@ -74,14 +74,15 @@ export function Hero() {
             '-=0.45',
           );
 
-        gsap.to('[data-hero-word-stage]', {
-          yPercent: -16,
+        gsap.to('[data-hero-word-scroll]', {
+          y: -56,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
             start: 'top top',
             end: 'bottom top',
             scrub: 0.6,
+            invalidateOnRefresh: true,
           },
         });
       });
@@ -261,50 +262,52 @@ export function Hero() {
               data-hero-word-stage
               className="pointer-events-none relative z-[5] flex justify-center lg:absolute lg:inset-x-0 lg:top-[35%] lg:-translate-y-1/2"
             >
-              <div ref={wordParallaxRef}>
-                <SlotWordmark
-                  primaryWord={dict.hero.wordmarkPrimary}
-                  secondaryWord={dict.hero.wordmarkSecondary}
-                  toggleAriaLabel={dict.hero.wordmarkToggleAria}
-                />
+              <div data-hero-word-scroll>
+                <div ref={wordParallaxRef}>
+                  <SlotWordmark
+                    primaryWord={dict.hero.wordmarkPrimary}
+                    secondaryWord={dict.hero.wordmarkSecondary}
+                    toggleAriaLabel={dict.hero.wordmarkToggleAria}
+                  />
+                </div>
               </div>
             </div>
 
             {/* Portrait Stage: grounded 0px flush to Hero floor on both mobile and desktop */}
             <div
               data-hero-portrait-stage
-              className="pointer-events-none relative z-10 -mt-5 flex w-full items-end justify-center self-end pb-0 sm:-mt-8 lg:order-2 lg:col-span-5 lg:mt-0"
+              className="pointer-events-none relative z-10 -mt-16 flex w-full items-end justify-center self-end pb-0 sm:-mt-20 lg:order-2 lg:col-span-5 lg:mt-0"
             >
-            {/* Mobile subtle side chips flanking shoulders on >= 370px */}
-            <a
-              href="#projects"
-              data-hero-card
-              className="macos-pill pointer-events-auto absolute top-[34%] left-1 z-20 hidden min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-[var(--text-main)] min-[370px]:inline-flex lg:hidden"
-            >
-              <PiFolderOpenBold aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-              <span>{formatTemplate(dict.hero.widgetProjects, { count: projectCount })}</span>
-            </a>
+              {/* Mobile subtle side chips flanking shoulders on >= 370px */}
+              <a
+                href="#projects"
+                data-hero-card
+                className="macos-pill pointer-events-auto absolute top-[42%] left-2 z-20 hidden min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-[var(--text-main)] min-[370px]:inline-flex lg:hidden"
+              >
+                <PiFolderOpenBold aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                <span>{formatTemplate(dict.hero.widgetProjects, { count: projectCount })}</span>
+              </a>
 
-            <a
-              href="#certificates"
-              data-hero-card
-              className="macos-pill pointer-events-auto absolute top-[48%] right-1 z-20 hidden min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-[var(--text-main)] min-[370px]:inline-flex lg:hidden"
-            >
-              <PiCertificateBold aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-              <span>{formatTemplate(dict.hero.widgetCerts, { count: certCount })}</span>
-            </a>
+              <a
+                href="#certificates"
+                data-hero-card
+                className="macos-pill pointer-events-auto absolute top-[56%] right-2 z-20 hidden min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-[var(--text-main)] min-[370px]:inline-flex lg:hidden"
+              >
+                <PiCertificateBold aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                <span>{formatTemplate(dict.hero.widgetCerts, { count: certCount })}</span>
+              </a>
 
-            <div ref={portraitParallaxRef} data-hero-portrait className="relative leading-none">
-              <img
-                src={profile.portraitSrc}
-                alt={dict.hero.portraitAlt}
-                width={profile.portraitWidth}
-                height={profile.portraitHeight}
-                fetchPriority="high"
-                decoding="async"
-                className="portrait-rim mx-auto block h-[340px] w-auto max-w-full align-bottom object-contain sm:h-[420px] lg:h-[min(72svh,600px)]"
-              />
-            </div>
+              <div ref={portraitParallaxRef} data-hero-portrait className="relative leading-none">
+                <img
+                  src={profile.portraitSrc}
+                  alt={dict.hero.portraitAlt}
+                  width={profile.portraitWidth}
+                  height={profile.portraitHeight}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="portrait-rim mx-auto block h-[min(56svh,475px)] w-auto max-w-full align-bottom object-contain sm:h-[min(58svh,515px)] lg:h-[min(72svh,600px)]"
+                />
+              </div>
 
             {/* Mobile floating glass action dock anchored cleanly at base of portrait */}
             <div

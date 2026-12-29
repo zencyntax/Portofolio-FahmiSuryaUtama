@@ -23,8 +23,10 @@ export function Reveal({ children, className = '', delay = 0 }: RevealProps) {
           ease: 'power2.out',
           scrollTrigger: {
             trigger: ref.current,
-            start: 'top 88%',
-            once: true,
+            start: 'top 86%',
+            toggleActions: 'play none none reverse',
+            invalidateOnRefresh: true,
+            fastScrollEnd: true,
           },
         });
       });
